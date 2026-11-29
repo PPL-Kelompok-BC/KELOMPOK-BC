@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\ClaimPhotoService;
 use App\Services\ClaimService;
 use App\Services\LeaderboardService;
+use App\Services\StreakService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -81,7 +82,7 @@ class ClaimController extends Controller
     }
 
     /** UC-06 langkah 9 (Hasil Klaim) dan PBI-18: detail klaim beserta alasan penolakan. */
-    public function show(Request $request, Claim $claim, LeaderboardService $leaderboard): View
+    public function show(Request $request, Claim $claim, LeaderboardService $leaderboard, StreakService $streaks): View
     {
         $this->authorizeView($claim, $request->user());
 
@@ -91,12 +92,16 @@ class ClaimController extends Controller
         $result = null;
         if ($claim->status === Claim::STATUS_APPROVED) {
             $owner = $claim->user;
+            $streak = $streaks->summaryFor($owner);
             $result = [
                 'total_points' => (int) $owner->total_points,
                 'rank' => $leaderboard->rankOf($owner),
                 'total_co2e_gram' => (int) Claim::where('user_id', $owner->id)
                     ->where('status', Claim::STATUS_APPROVED)
                     ->sum('co2e_awarded_gram'),
+                // PBI-26: streak setelah klaim diterima (M-07).
+                'current_streak' => $streak['current'],
+                'longest_streak' => $streak['longest'],
             ];
         }
 

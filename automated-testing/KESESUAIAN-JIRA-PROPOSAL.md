@@ -28,6 +28,9 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-21 | Normal: baris sendiri ditandai + username; Eksepsi: di luar 50 besar | `test_leaderboard_mengurutkan_*`, `test_pengguna_di_luar_50_besar_tetap_melihat_barisnya_sendiri` | ✅ |
 | PBI-22 | Normal: poin baru langsung tampil | `test_perubahan_poin_langsung_tampil_setelah_leaderboard_diperbarui` | ✅ |
 | PBI-22 | Eksepsi: cache gagal, hitung dari basis data | – | 🧪 `LeaderboardTest` |
+| PBI-26 | TC-26-01 streak 3 → 4 saat klaim hari baru, tampil di Hasil Klaim dan dashboard; TC-26-02 klaim kedua di hari yang sama | `test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
+| PBI-26 | TC-26-07 Scheduler: kemarin tanpa klaim → 0; TC-26-08 kemarin freeze → tetap | `test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
+| PBI-26 | TC-26-03..06, TC-26-09..11, streak gagal disimpan → klaim dan poin batal | – | 🧪 `StreakTest` |
 
 ## Fakhrezi
 
