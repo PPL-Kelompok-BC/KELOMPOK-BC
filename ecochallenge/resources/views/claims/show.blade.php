@@ -13,7 +13,7 @@
 
     {{-- UC-06 langkah 9: Hasil Klaim berisi poin, peringkat, dan estimasi emisi terbaru (PBI-19). --}}
     @if ($result)
-        <section dusk="claim-result" aria-label="Hasil klaim" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <section dusk="claim-result" aria-label="Hasil klaim" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div class="rounded-2xl bg-green-800 p-4 text-white">
                 <p class="text-xs text-green-100">Poin klaim ini</p>
                 <p class="mt-1 text-2xl font-bold tabular-nums">+{{ number_format($claim->points_awarded) }}</p>
@@ -29,6 +29,12 @@
             <div class="rounded-2xl bg-white p-4 ring-1 ring-green-100">
                 <p class="text-xs text-slate-500">Total estimasi emisi</p>
                 <p class="mt-1 text-2xl font-bold tabular-nums text-green-900">{{ number_format($result['total_co2e_gram']) }} <span class="text-sm font-medium">g CO₂e</span></p>
+            </div>
+            {{-- PBI-26: streak berjalan dan streak terpanjang setelah klaim diterima. --}}
+            <div class="rounded-2xl bg-white p-4 ring-1 ring-green-100">
+                <p class="text-xs text-slate-500">Streak</p>
+                <p class="mt-1 text-2xl font-bold tabular-nums text-green-900" dusk="claim-result-streak">{{ $result['current_streak'] }} <span class="text-sm font-medium">hari</span></p>
+                <p class="text-xs text-slate-500" dusk="claim-result-longest">Terpanjang {{ $result['longest_streak'] }} hari</p>
             </div>
         </section>
     @endif
