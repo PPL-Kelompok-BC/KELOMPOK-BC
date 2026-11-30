@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\StreakFreezeController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminChallengeController;
 use Illuminate\Support\Facades\Route;
@@ -11,11 +12,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/categories', [AdminCategoryController::class, 'index'])
         ->name('admin.categories.index');
 
-       // PBI-06: Menambah kategori challenge baru.
+    // PBI-06: Menambah kategori challenge baru.
     Route::post('/admin/categories', [AdminCategoryController::class, 'store'])
         ->name('admin.categories.store');
 
-        // PBI-07: Mengubah kategori (Update)
+    // PBI-07: Mengubah kategori (Update)
     Route::put('/admin/categories/{category}', [AdminCategoryController::class, 'update'])
         ->name('admin.categories.update');
 
@@ -50,4 +51,14 @@ Route::middleware('auth')->group(function () {
     // PBI-11: Mengaktifkan kembali challenge.
     Route::post('/admin/challenges/{challenge}/activate', [AdminChallengeController::class, 'activate'])
         ->name('admin.challenges.activate');
+
+    // PBI-45: Mengelola tanggal freeze streak oleh admin.
+    Route::get('/admin/streak-freezes', [StreakFreezeController::class, 'index'])
+        ->name('admin.streak-freezes.index');
+
+    Route::post('/admin/streak-freezes', [StreakFreezeController::class, 'store'])
+        ->name('admin.streak-freezes.store');
+
+    Route::delete('/admin/streak-freezes/{streakFreeze}', [StreakFreezeController::class, 'destroy'])
+        ->name('admin.streak-freezes.destroy');
 });
