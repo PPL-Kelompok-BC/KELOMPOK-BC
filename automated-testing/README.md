@@ -35,6 +35,7 @@ KELOMPOK-BC/
 | **Fakhrezi** | `Fakhrezi_PBI23_PBI25_ProfilTest.php` | Lihat profil, ubah nama/username, foto profil | 23–25 |
 | **Najmi** | `Najmi_PBI12_PBI14_KatalogChallengeTest.php` | Daftar challenge aktif, filter kategori, detail challenge | 12–14 |
 | | `Najmi_Layout_DashboardNavigasiTest.php` | Layout dasar, navbar, dashboard mahasiswa, menu HP | SCRUM-13 |
+| | `Najmi_PBI29_PBI31_DashboardTest.php` | Ringkasan dashboard (poin, streak, peringkat, emisi), challenge belum dikerjakan | 29–30 |
 | **Alexander** | `Alexander_PBI15_PBI18_KlaimBuktiTest.php` | Unggah bukti, verifikasi berlapis, riwayat, kirim ulang | 15–18 |
 | **Hafidz** | `Hafidz_PBI08_PBI11_KelolaChallengeTest.php` | Tambah, ubah, aktif/nonaktif challenge oleh admin | 08–11 |
 | **Seto** | `Seto_PBI05_PBI07_KelolaKategoriTest.php` | Lihat, tambah, hapus kategori oleh admin | 05–07 |
