@@ -6,7 +6,7 @@ use App\Http\Controllers\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 // PBI-05 sampai PBI-11: Pengelolaan kategori dan challenge.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
 
     // PBI-05: Menampilkan daftar kategori challenge.
     Route::get('/admin/categories', [AdminCategoryController::class, 'index'])
@@ -54,7 +54,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // PBI-39 dan PBI-40: Pengelolaan akun pengguna oleh admin.
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'active', 'role:admin'])
     ->prefix('admin/users')
     ->name('admin.users.')
     ->group(function () {
