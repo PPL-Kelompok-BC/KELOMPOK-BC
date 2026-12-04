@@ -53,13 +53,21 @@ Route::middleware('auth')->group(function () {
         ->name('admin.challenges.activate');
 });
 
-// PBI-39: Pengelolaan akun pengguna oleh admin (FR-11, UC-14).
+// PBI-39 dan PBI-40: Pengelolaan akun pengguna oleh admin.
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin/users')
     ->name('admin.users.')
     ->group(function () {
 
-        // Menampilkan daftar akun beserta fitur pencarian.
+        // PBI-39: Menampilkan daftar akun beserta fitur pencarian.
         Route::get('/', [AdminUserController::class, 'index'])
             ->name('index');
+
+        // PBI-40: Menonaktifkan akun pengguna.
+        Route::patch('/{user}/deactivate', [AdminUserController::class, 'deactivate'])
+            ->name('deactivate');
+
+        // PBI-40: Mengaktifkan kembali akun pengguna.
+        Route::patch('/{user}/activate', [AdminUserController::class, 'activate'])
+            ->name('activate');
     });
