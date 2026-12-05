@@ -8,6 +8,7 @@
         ['label' => 'Klaim', 'route' => 'claims.index', 'icon' => 'camera'],
         ['label' => 'Leaderboard', 'route' => 'leaderboard.index', 'icon' => 'trophy'],
         ['label' => 'Riwayat', 'route' => 'history.index', 'icon' => 'clipboard-list'],
+        ['label' => 'Artikel', 'route' => 'articles.index', 'icon' => 'globe'],
     ]);
 
     if ($user?->isAdmin()) {
