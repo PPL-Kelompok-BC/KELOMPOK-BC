@@ -42,11 +42,14 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-23 | TC-23-04 hanya data milik sendiri | – | 🧪 PHPUnit |
 | PBI-24 | TC-24-01 ubah nama, username, email + leaderboard | `test_pbi24_tc01_*` | ✅ |
 | PBI-24 | TC-24-02 username milik orang lain ditolak | `test_username_yang_sudah_dipakai_orang_lain_ditolak` | ✅ |
-| PBI-24 | TC-24-03..05 | – | 🧪 PHPUnit |
-| PBI-25 | TC-25-01 foto JPG tersimpan dan tampil | `test_pbi25_tc01_*` (di tes PBI-23 gabungan) | ✅ |
+| PBI-24 | TC-24-03..05 email dipakai/format salah, karakter terlarang, simpan data sendiri | `test_pbi24_tc03_*`, `test_pbi24_tc04_*`, `test_pbi24_tc05_*` | ✅ |
+| PBI-25 | TC-25-01 foto JPG tersimpan dan tampil | `test_pbi23_tc01_dan_pbi25_tc01_*` | ✅ |
 | PBI-25 | TC-25-02 berkas bukan JPG/PNG ditolak, foto lama tetap | `test_pbi25_tc02_*` | ✅ |
 | PBI-25 | TC-25-05 foto lebih dari 2 MB ditolak | `test_pbi25_tc05_*` | ✅ |
-| PBI-25 | TC-25-03, 04, 06 | – | 🧪 PHPUnit |
+| PBI-25 | TC-25-03, 04, 06 foto PNG, ganti foto, akses foto | `test_pbi25_tc03_*`, `test_pbi25_tc04_*`, `test_pbi25_tc06_*` | ✅ |
+| PBI-35 | TC-35-01 daftar judul dan ringkasan; TC-35-03 baca artikel | `test_pbi35_tc01_*`, `test_pbi35_tc03_*` | ✅ |
+| PBI-35 | TC-35-04 tamu → login; TC-35-05 belum ada artikel | `test_pbi35_tc04_*`, `test_pbi35_tc05_*` | ✅ |
+| PBI-35 | TC-35-02, 06, 07, 08 urutan, 404, tanpa ringkasan, draf | – | 🧪 `ArticleTest` |
 
 ## Najmi
 
