@@ -34,6 +34,24 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
+    /**
+     * PBI-40: Menonaktifkan akun pengguna.
+     */
+    public function deactivate(): void
+    {
+        $this->is_active = false;
+        $this->save();
+    }
+
+    /**
+     * PBI-40: Mengaktifkan kembali akun pengguna.
+     */
+    public function activate(): void
+    {
+        $this->is_active = true;
+        $this->save();
+    }
+
     /** Halaman awal setelah masuk, sesuai peran. */
     public static function homeRouteFor(self $user): string
     {
