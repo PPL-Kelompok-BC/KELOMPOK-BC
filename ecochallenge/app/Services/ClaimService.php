@@ -18,7 +18,10 @@ use Illuminate\Support\Facades\DB;
  */
 class ClaimService
 {
-    public function __construct(private readonly LeaderboardService $leaderboard) {}
+    public function __construct(
+        private readonly LeaderboardService $leaderboard,
+        private readonly StreakService $streaks,
+    ) {}
 
     /**
      * UC-06 langkah 7 dan 8: simpan klaim yang sudah lolos verifikasi sebagai diterima,
@@ -47,6 +50,9 @@ class ClaimService
 
             // Penambahan atomik di basis data, bukan baca-tambah-tulis di PHP.
             User::query()->whereKey($user->getKey())->increment('total_points', $challenge->points);
+
+            // PBI-26 (UC-06 include "perbarui streak"): masih di transaksi yang sama dengan poin.
+            $this->streaks->recordActiveDay($user->getKey(), $claim->claim_date);
 
             return $claim;
         });
@@ -91,6 +97,7 @@ class ClaimService
             ]);
 
             User::query()->whereKey($locked->user_id)->increment('total_points', $challenge->points);
+            $this->streaks->recordActiveDay($locked->user_id, $locked->claim_date);
 
             return $locked;
         });
@@ -140,6 +147,7 @@ class ClaimService
 
             // Penambahan atomik di basis data, bukan baca-tambah-tulis di PHP.
             User::query()->whereKey($locked->user_id)->increment('total_points', $challenge->points);
+            $this->streaks->recordActiveDay($locked->user_id, $locked->claim_date);
 
             return $locked;
         });

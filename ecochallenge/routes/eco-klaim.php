@@ -4,7 +4,8 @@ use App\Http\Controllers\ClaimController;
 use Illuminate\Support\Facades\Route;
 
 // Klaim challenge: unggah & verifikasi bukti foto (PBI-15 s.d. PBI-18).
-Route::middleware('auth')->group(function () {
+// Hanya dapat diakses pengguna yang sudah login dan akunnya aktif.
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/challenges/{challenge}/claims', [ClaimController::class, 'create'])->name('claims.create');
     Route::post('/challenges/{challenge}/claims', [ClaimController::class, 'store'])->name('claims.store');
     Route::get('/claims', [ClaimController::class, 'index'])->name('claims.index');
