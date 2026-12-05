@@ -70,15 +70,29 @@ class ClaimController extends Controller
             ->with('status', "Klaim diterima. +{$claim->points_awarded} poin ditambahkan.");
     }
 
-    /** Riwayat klaim milik pengguna. */
-    public function index(Request $request): View
+    /**
+     * PBI-32 s.d. PBI-34 (UC-08, SCRUM-41): riwayat klaim milik sendiri beserta ringkasan.
+     * Pemilik diambil dari sesi login, bukan dari parameter URL.
+     */
+    public function index(Request $request, StreakService $streaks): View
     {
-        $claims = Claim::where('user_id', $request->user()->id)
+        $user = $request->user();
+
+        $claims = Claim::where('user_id', $user->id)
             ->with('challenge')
-            ->latest()
+            ->orderByDesc('claim_date')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
 
-        return view('claims.index', compact('claims'));
+        $summary = [
+            'points' => (int) $user->total_points,
+            'streak' => $streaks->summaryFor($user)['current'],
+            // Klaim yang dibatalkan tidak dihitung.
+            'co2e_gram' => (int) $claims->where('status', Claim::STATUS_APPROVED)->sum('co2e_awarded_gram'),
+        ];
+
+        return view('claims.index', compact('claims', 'summary'));
     }
 
     /** UC-06 langkah 9 (Hasil Klaim) dan PBI-18: detail klaim beserta alasan penolakan. */
