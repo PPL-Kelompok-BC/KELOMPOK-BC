@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\StreakFreezeController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminChallengeController;
 use App\Http\Controllers\AdminUserController;
@@ -51,6 +52,16 @@ Route::middleware(['auth', 'active'])->group(function () {
     // PBI-11: Mengaktifkan kembali challenge.
     Route::post('/admin/challenges/{challenge}/activate', [AdminChallengeController::class, 'activate'])
         ->name('admin.challenges.activate');
+
+    // PBI-45: Mengelola tanggal freeze streak oleh admin.
+    Route::get('/admin/streak-freezes', [StreakFreezeController::class, 'index'])
+        ->name('admin.streak-freezes.index');
+
+    Route::post('/admin/streak-freezes', [StreakFreezeController::class, 'store'])
+        ->name('admin.streak-freezes.store');
+
+    Route::delete('/admin/streak-freezes/{streakFreeze}', [StreakFreezeController::class, 'destroy'])
+        ->name('admin.streak-freezes.destroy');
 });
 
 // PBI-39 dan PBI-40: Pengelolaan akun pengguna oleh admin.
