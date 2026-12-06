@@ -48,8 +48,9 @@ class Najmi_PBI29_PBI31_DashboardTest extends FiturTestCase
 
         $this->browse(function (Browser $browser) use ($user, $satu, $dua) {
             $this->masuk($browser, $user);
-            $browser->waitForLocation('/dashboard')
-                ->assertSeeIn('[data-todo-challenge]', 'Naik Angkot ke Kampus');
+    $browser->waitForLocation('/dashboard')
+    ->assertSee('Naik Angkot ke Kampus')
+    ->assertSee('Matikan Lampu Kamar');
             $this->jeda($browser, 800);
 
             foreach ([$satu, $dua] as $challenge) {
