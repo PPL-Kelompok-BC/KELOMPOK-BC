@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Tanggal gangguan sistem yang ditandai admin (UC-16, PBI-45 milik Seto). Tanggal freeze
+ * tidak menambah streak, tetapi juga tidak memutusnya (subbab 2.2.4 proposal).
+ */
 class StreakFreeze extends Model
 {
     use HasFactory;
@@ -17,9 +21,12 @@ class StreakFreeze extends Model
         'marked_by',
     ];
 
-    protected $casts = [
-        'freeze_date' => 'date:Y-m-d',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'freeze_date' => 'date:Y-m-d',
+        ];
+    }
 
     public function marker(): BelongsTo
     {

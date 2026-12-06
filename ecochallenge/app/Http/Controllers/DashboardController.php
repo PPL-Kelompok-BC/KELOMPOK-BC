@@ -6,6 +6,7 @@ use App\Models\Challenge;
 use App\Models\Claim;
 use App\Models\User;
 use App\Services\LeaderboardService;
+use App\Services\StreakService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -13,7 +14,7 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /** Dashboard mahasiswa (ringkasan sementara; ringkasan lengkap menyusul di PBI-29 s.d. PBI-31). */
-    public function index(Request $request, LeaderboardService $leaderboard): View|RedirectResponse
+    public function index(Request $request, LeaderboardService $leaderboard, StreakService $streaks): View|RedirectResponse
     {
         $user = $request->user();
 
@@ -33,6 +34,7 @@ class DashboardController extends Controller
             'points' => (int) $user->total_points,
             'rank' => $leaderboard->rankOf($user),
             'participants' => $leaderboard->participantCount(),
+            'streak' => $streaks->summaryFor($user),
             'pending' => (int) ($counts[Claim::STATUS_PENDING] ?? 0),
             'approved' => (int) ($counts[Claim::STATUS_APPROVED] ?? 0),
             'recentClaims' => Claim::with('challenge')->where('user_id', $user->id)->latest()->limit(4)->get(),

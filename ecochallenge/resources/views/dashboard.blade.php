@@ -38,7 +38,9 @@
         <x-ui.stat icon="award" label="Total poin" :value="number_format($points)" hint="Dari klaim yang disetujui" class="animate-fade-up [animation-delay:60ms]" />
         <x-ui.stat icon="trophy" tone="amber" label="Peringkat" :value="$rank ? '#'.$rank : '–'"
                    :hint="$participants ? 'dari '.$participants.' mahasiswa' : 'Belum ada peserta'" class="animate-fade-up [animation-delay:120ms]" />
-        <x-ui.stat icon="hourglass" tone="sky" label="Menunggu" :value="$pending" hint="Bukti menunggu ditinjau" class="animate-fade-up [animation-delay:180ms]" />
+        {{-- PBI-26: streak berjalan dan terpanjang. Klaim kini langsung diterima (UC-06), jadi kartu "Menunggu" diganti. --}}
+        <x-ui.stat icon="flame" tone="sky" label="Streak" :value="$streak['current'].' hari'" :hint="'Terpanjang '.$streak['longest'].' hari'"
+                   dusk="dashboard-streak" class="animate-fade-up [animation-delay:180ms]" />
         <x-ui.stat icon="circle-check" tone="violet" label="Disetujui" :value="$approved" hint="Aksi terverifikasi" class="animate-fade-up [animation-delay:240ms]" />
     </section>
 

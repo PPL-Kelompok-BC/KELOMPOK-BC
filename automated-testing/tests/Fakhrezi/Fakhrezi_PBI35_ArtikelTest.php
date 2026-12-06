@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Browser\Fitur\Fakhrezi;
+
+use App\Models\Article;
+use App\Models\User;
+use Laravel\Dusk\Browser;
+use Tests\Browser\Fitur\FiturTestCase;
+
+/**
+ * Fakhrezi – PBI-35: artikel edukasi (Jira SCRUM-44).
+ * Tes browser untuk TC-35-01, TC-35-03, TC-35-04, dan TC-35-05.
+ */
+class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
+{
+    private const JUDUL_1 = 'Mulai Hidup Ramah Lingkungan dari Kebiasaan Kecil';
+
+    private const JUDUL_2 = 'Hemat Listrik di Kos';
+
+    private const SLUG_1 = 'mulai-hidup-ramah-lingkungan';
+
+    /** Data uji sesuai Jira: artikel 1 terbit 20 Nov 2026, artikel 2 terbit 22 Nov 2026. */
+    private function duaArtikel(User $admin): void
+    {
+        Article::factory()->create([
+            'author_id' => $admin->id,
+            'title' => self::JUDUL_1,
+            'slug' => self::SLUG_1,
+            'excerpt' => 'Langkah sederhana membangun kebiasaan ramah lingkungan.',
+            'content' => "Mulailah dari menghemat listrik.\nBawa botol minum sendiri dan pilah sampahmu.",
+            'published_at' => '2026-11-20 09:00:00',
+        ]);
+
+        Article::factory()->create([
+            'author_id' => $admin->id,
+            'title' => self::JUDUL_2,
+            'slug' => 'hemat-listrik-di-kos',
+            'excerpt' => 'Kebiasaan kecil, tagihan lebih ringan.',
+            'published_at' => '2026-11-22 09:00:00',
+        ]);
+    }
+
+    public function test_pbi35_tc01_daftar_menampilkan_judul_dan_ringkasan(): void
+    {
+        $this->duaArtikel($this->admin());
+        $user = $this->mahasiswa();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $this->masuk($browser, $user);
+            $browser->waitForLocation('/dashboard')->visit('/artikel')->waitForText('Artikel edukasi lingkungan.');
+            $this->jeda($browser);
+
+            $browser->assertSee(self::JUDUL_1)
+                ->assertSee('Langkah sederhana membangun kebiasaan ramah lingkungan.')
+                ->assertSee(self::JUDUL_2)
+                ->assertSee('Kebiasaan kecil, tagihan lebih ringan.');
+            $this->jeda($browser, 1500);
+        });
+    }
+
+    public function test_pbi35_tc03_membuka_artikel_menampilkan_judul_tanggal_dan_isi(): void
+    {
+        $this->duaArtikel($this->admin());
+        $user = $this->mahasiswa();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $this->masuk($browser, $user);
+            $browser->waitForLocation('/dashboard')->visit('/artikel')->waitFor('@article-link-'.self::SLUG_1);
+            $this->jeda($browser);
+
+            $browser->click('@article-link-'.self::SLUG_1)
+                ->waitForLocation('/artikel/'.self::SLUG_1)
+                ->assertSeeIn('@article-title', self::JUDUL_1)
+                ->assertSeeIn('@article-date', '20 Nov 2026')
+                ->assertSeeIn('@article-content', 'Mulailah dari menghemat listrik.')
+                ->assertSeeIn('@article-content', 'Bawa botol minum sendiri dan pilah sampahmu.');
+            $this->jeda($browser, 1500);
+
+            // Tautan kembali ke daftar tersedia dan berfungsi.
+            $browser->click('@article-back')->waitForLocation('/artikel')->assertSee(self::JUDUL_2);
+            $this->jeda($browser);
+        });
+    }
+
+    public function test_pbi35_tc04_tamu_diarahkan_ke_login(): void
+    {
+        $this->duaArtikel($this->admin());
+
+        $this->browse(function (Browser $browser) {
+            foreach (['/artikel', '/artikel/'.self::SLUG_1] as $url) {
+                $browser->visit($url)->waitForLocation('/login')
+                    ->assertDontSee('Mulailah dari menghemat listrik.')
+                    ->assertDontSee(self::JUDUL_1);
+                $this->jeda($browser);
+            }
+        });
+    }
+
+    public function test_pbi35_tc05_belum_ada_artikel_menampilkan_pesan_kosong(): void
+    {
+        $user = $this->mahasiswa();
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $this->masuk($browser, $user);
+            $browser->waitForLocation('/dashboard')->visit('/artikel')
+                ->waitFor('@article-empty')
+                ->assertSeeIn('@article-empty', 'Belum ada artikel');
+            $this->jeda($browser, 1500);
+
+            // Bukti tampilan untuk laporan.
+            $browser->screenshot('pbi35-artikel-kosong');
+        });
+    }
+}
