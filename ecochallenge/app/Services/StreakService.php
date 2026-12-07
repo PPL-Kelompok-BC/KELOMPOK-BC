@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Claim;
 use App\Models\Streak;
 use App\Models\StreakFreeze;
 use App\Models\User;
@@ -9,17 +10,75 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * Streak harian (PBI-26, SCRUM-35, gabungan PBI-27) sesuai rumus subbab 2.2.4 proposal.
+ * Streak harian (PBI-26, SCRUM-35, gabungan PBI-27) dan hitung ulang (PBI-28, SCRUM-37)
+ * sesuai rumus subbab 2.2.4 proposal.
  *
  * - Tanggal aktif: tanggal (WIB) yang punya minimal satu klaim berstatus diterima.
  * - Tanggal freeze: tanggal gangguan sistem di tabel streak_freezes (PBI-45). Tidak menambah
  *   streak, tetapi juga tidak memutusnya.
  * - Alur A (recordActiveDay): dijalankan di dalam transaksi klaim saat klaim diterima.
  * - Alur B (resetMissed): dijalankan Scheduler pukul 00.05 WIB.
- * - Hitung ulang saat klaim dibatalkan adalah PBI-28 (SCRUM-37), belum di sini.
+ * - Hitung ulang (recalculate): dijalankan di dalam transaksi pembatalan klaim (PBI-28).
  */
 class StreakService
 {
+    /**
+     * PBI-28: hitung ulang streak satu mahasiswa dari seluruh klaim yang MASIH diterima,
+     * dipanggil DI DALAM transaksi pembatalan klaim (ClaimService::cancel).
+     *
+     * SAAT klaim dibatalkan (subbab 2.2.4):
+     *   current_streak dihitung mundur dari tanggal aktif terakhir, melewati tanggal freeze,
+     *   berhenti di tanggal pertama yang bukan tanggal aktif maupun freeze. Bila tanggal aktif
+     *   terakhir sudah terputus dari hari ini, current_streak = 0.
+     *   longest_streak dihitung ulang dari seluruh riwayat klaim diterima.
+     */
+    public function recalculate(int $userId, ?CarbonInterface $today = null): Streak
+    {
+        $today = $this->day($today ?? now());
+
+        $streak = Streak::query()->where('user_id', $userId)->lockForUpdate()->first()
+            ?? Streak::create(['user_id' => $userId, 'current_streak' => 0, 'longest_streak' => 0]);
+
+        $dates = Claim::query()
+            ->where('user_id', $userId)
+            ->where('status', Claim::STATUS_APPROVED)
+            ->pluck('claim_date')
+            ->map(fn ($date) => $this->day($date)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($dates->isEmpty()) {
+            $streak->update(['current_streak' => 0, 'longest_streak' => 0, 'last_active_date' => null]);
+
+            return $streak;
+        }
+
+        // Telusuri tanggal aktif dari yang paling lama; satu rangkaian tidak putus selama
+        // jarak antartanggal hanya berisi tanggal freeze.
+        $longest = 0;
+        $run = 0;
+        $previous = null;
+
+        foreach ($dates as $date) {
+            $day = $this->day($date);
+            $run = ($previous !== null && $this->connected($previous, $day)) ? $run + 1 : 1;
+            $longest = max($longest, $run);
+            $previous = $day;
+        }
+
+        // Rangkaian terakhir masih berjalan hanya bila belum terputus sampai hari ini.
+        $alive = $previous->greaterThanOrEqualTo($today) || $this->connected($previous, $today);
+
+        $streak->update([
+            'current_streak' => $alive ? $run : 0,
+            'longest_streak' => $longest,
+            'last_active_date' => $previous->toDateString(),
+        ]);
+
+        return $streak;
+    }
+
     /**
      * Alur A, dipanggil DI DALAM transaksi klaim agar klaim, poin, dan streak tersimpan
      * bersama atau tidak sama sekali.
