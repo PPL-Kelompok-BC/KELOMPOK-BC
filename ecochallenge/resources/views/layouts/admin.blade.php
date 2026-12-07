@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -24,22 +23,27 @@
                    class="block px-4 py-2.5 rounded-lg text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
                     Dashboard & Laporan
                 </a>
+
                 <a href="{{ url('/admin/claims') }}"
                    class="block px-4 py-2.5 rounded-lg text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
                     Tinjau Klaim
                 </a>
+
                 <a href="{{ url('/admin/challenges') }}"
-                   class="block px-4 py-2.5 rounded-lg bg-[#1F6E4A] text-white font-semibold shadow-sm">
+                   class="block px-4 py-2.5 rounded-lg transition {{ request()->is('admin/challenges*') ? 'bg-[#1F6E4A] text-white font-semibold shadow-sm' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
                     Kelola Challenge
                 </a>
+
                 <a href="{{ url('/admin/categories') }}"
                    class="block px-4 py-2.5 rounded-lg text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
                     Kelola Kategori
                 </a>
+
                 <a href="{{ url('/admin/users') }}"
-                   class="block px-4 py-2.5 rounded-lg text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                   class="block px-4 py-2.5 rounded-lg transition {{ request()->is('admin/users*') ? 'bg-[#1F6E4A] text-white font-semibold shadow-sm' : 'text-emerald-100/80 hover:bg-white/10 hover:text-white' }}">
                     Kelola Akun
                 </a>
+
                 <a href="{{ url('/admin/freeze-dates') }}"
                    class="block px-4 py-2.5 rounded-lg text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
                     Tanggal Freeze
@@ -50,6 +54,7 @@
         <div class="flex-1 flex flex-col min-w-0">
             <header class="bg-[#F8F7F2] border-b border-stone-200 px-6 md:px-10 py-4 flex items-center justify-between text-xs text-stone-600">
                 <span class="font-medium">Admin</span>
+
                 <div class="flex items-center gap-2.5">
                     <span>Admin EcoChallenge</span>
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#143D29] font-bold flex items-center justify-center text-[11px]">
