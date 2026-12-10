@@ -119,6 +119,55 @@ class ClaimService
      *
      * @throws ClaimAlreadyReviewedException bila klaim bukan berstatus pending
      */
+    /**
+     * UC-13 extend "batalkan klaim": admin membatalkan klaim yang sudah diterima beserta alasan.
+     * Dalam SATU transaksi status klaim menjadi dibatalkan (klaim tidak dihapus), total poin
+     * mahasiswa dikurangi poin klaim itu, dan streak dihitung ulang (PBI-28). Bila salah satu
+     * gagal, semuanya dibatalkan. Estimasi emisi otomatis terkoreksi karena hanya klaim
+     * diterima yang dijumlahkan. Halaman dan tombol admin untuk ini adalah PBI-36 s.d. PBI-38.
+     *
+     * @throws \InvalidArgumentException bila alasan kosong ("Alasan wajib diisi")
+     * @throws ClaimAlreadyReviewedException bila klaim tidak berstatus diterima
+     */
+    public function cancel(Claim $claim, string $reason, ?User $admin = null): Claim
+    {
+        $reason = trim($reason);
+
+        if ($reason === '') {
+            throw new \InvalidArgumentException('Alasan wajib diisi');
+        }
+
+        $cancelled = DB::transaction(function () use ($claim, $reason, $admin) {
+            $locked = Claim::query()->whereKey($claim->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== Claim::STATUS_APPROVED) {
+                throw new ClaimAlreadyReviewedException('Hanya klaim yang diterima yang bisa dibatalkan.');
+            }
+
+            // Nilai 'rejected' dipakai sebagai status "Dibatalkan" (lihat halaman riwayat).
+            $locked->update([
+                'status' => Claim::STATUS_REJECTED,
+                'cancel_reason' => $reason,
+                'reviewed_by' => $admin?->getKey(),
+                'reviewed_at' => now(),
+            ]);
+
+            // Koreksi poin; total poin tidak pernah di bawah 0.
+            $owner = User::query()->whereKey($locked->user_id)->lockForUpdate()->firstOrFail();
+            $owner->update(['total_points' => max(0, $owner->total_points - $locked->points_awarded)]);
+
+            // PBI-28: streak dihitung ulang dari klaim yang masih diterima.
+            $this->streaks->recalculate($locked->user_id);
+
+            return $locked;
+        });
+
+        // Peringkat diperbarui setelah transaksi berhasil.
+        $this->leaderboard->refresh();
+
+        return $cancelled;
+    }
+
     public function approve(Claim $claim, ?User $reviewer = null): Claim
     {
         $approved = DB::transaction(function () use ($claim, $reviewer) {

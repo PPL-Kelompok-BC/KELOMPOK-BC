@@ -31,6 +31,7 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-26 | TC-26-01 streak 3 → 4 saat klaim hari baru, tampil di Hasil Klaim dan dashboard; TC-26-02 klaim kedua di hari yang sama | `test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
 | PBI-26 | TC-26-07 Scheduler: kemarin tanpa klaim → 0; TC-26-08 kemarin freeze → tetap | `test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
 | PBI-26 | TC-26-03..06, TC-26-09..11, streak gagal disimpan → klaim dan poin batal | – | 🧪 `StreakTest` |
+| PBI-28 | TC-28-01..05: hitung ulang saat klaim dibatalkan (putus, hari sama, lewati freeze, longest terkoreksi, gagal → semua batal) | – | 🧪 `StreakRecalculateTest` (halaman admin batalkan klaim menunggu PBI-38) |
 
 ## Fakhrezi
 
