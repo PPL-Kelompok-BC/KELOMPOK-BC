@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Claim;
 use App\Models\Streak;
 use App\Models\StreakFreeze;
 use App\Models\User;
@@ -20,6 +21,8 @@ use Carbon\CarbonInterface;
  */
 class StreakService
 {
+        public const TIMEZONE = 'Asia/Jakarta';
+    public const WARNING_HOUR = 18;
     /**
      * Alur A, dipanggil DI DALAM transaksi klaim agar klaim, poin, dan streak tersimpan
      * bersama atau tidak sama sekali.
@@ -134,6 +137,24 @@ class StreakService
         return $frozen === $between;
     }
 
+    public function isAtRisk(User $user, ?CarbonInterface $now = null): bool
+    {
+        $now = ($now ?? now())->copy()->setTimezone(self::TIMEZONE);
+
+        if ($now->hour < self::WARNING_HOUR) {
+            return false;
+        }
+
+        if ($this->summaryFor($user, $now)['current'] < 1) {
+            return false;
+        }
+
+        return ! Claim::query()
+            ->where('user_id', $user->getKey())
+            ->where('status', Claim::STATUS_APPROVED)
+            ->whereDate('claim_date', $now->toDateString())
+            ->exists();
+    }
     /** Tanggal kalender di zona waktu aplikasi (Asia/Jakarta), tanpa jam. */
     private function day(CarbonInterface|string $date): CarbonImmutable
     {
