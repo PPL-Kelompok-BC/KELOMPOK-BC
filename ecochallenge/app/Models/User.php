@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -29,12 +30,19 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /** Streak harian mahasiswa (PBI-26). */
+    public function streak(): HasOne
+    {
+        return $this->hasOne(Streak::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
     /**
+
      * Total estimasi CO2e (gram) yang dihindari: jumlah co2e_awarded_gram dari klaim DITERIMA.
      * Klaim menunggu, ditolak, atau dibatalkan tidak ikut dijumlahkan (PBI-29).
      */
@@ -44,6 +52,25 @@ class User extends Authenticatable
             ->where('user_id', $this->getKey())
             ->where('status', Claim::STATUS_APPROVED)
             ->sum('co2e_awarded_gram');
+    }
+
+    /**
+     * PBI-40: Menonaktifkan akun pengguna.
+     */
+    public function deactivate(): void
+    {
+        $this->is_active = false;
+        $this->save();
+    }
+
+    /**
+     * PBI-40: Mengaktifkan kembali akun pengguna.
+     */
+    public function activate(): void
+    {
+        $this->is_active = true;
+        $this->save();
+
     }
 
     /** Halaman awal setelah masuk, sesuai peran. */

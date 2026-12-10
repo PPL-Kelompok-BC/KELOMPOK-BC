@@ -40,7 +40,7 @@
             <div class="flex items-start gap-3">
                 <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><x-ui.icon name="flame" class="size-5" /></span>
                 <div class="min-w-0">
-                    <p class="font-semibold text-amber-900">Streak {{ $streak }} harimu hampir terputus</p>
+                    <p class="font-semibold text-amber-900">Streak {{ $streak['current'] }} harimu hampir terputus</p>
                     <p class="mt-0.5 text-sm text-amber-800">Belum ada aksi yang diterima hari ini. Selesaikan satu challenge sebelum pukul 24.00 WIB agar streak tetap berlanjut.</p>
                 </div>
             </div>
@@ -54,8 +54,8 @@
     <section aria-label="Ringkasan" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <x-ui.stat icon="award" label="Total poin" :value="number_format($points)"
                    :hint="$pending > 0 ? $pending.' bukti menunggu ditinjau' : 'Dari klaim yang disetujui'" class="animate-fade-up [animation-delay:60ms]" />
-        <x-ui.stat icon="flame" tone="amber" label="Streak" :value="$streak.' hari'"
-                   :hint="$streak > 0 ? 'Aktif berturut-turut' : 'Mulai dengan satu aksi hari ini'" class="animate-fade-up [animation-delay:120ms]" />
+        <x-ui.stat icon="flame" tone="amber" label="Streak" :value="$streak['current'].' hari'" :hint="'Terpanjang '.$streak['longest'].' hari'"
+                   dusk="dashboard-streak" class="animate-fade-up [animation-delay:120ms]" />
         <x-ui.stat icon="trophy" tone="sky" label="Peringkat" :value="$rank ? '#'.$rank : '–'"
                    :hint="$participants ? 'dari '.$participants.' mahasiswa' : 'Belum ada peserta'" class="animate-fade-up [animation-delay:180ms]" />
         <x-ui.stat icon="leaf" tone="violet" label="Estimasi CO₂e" :value="$co2e['value'].' '.$co2e['unit']"

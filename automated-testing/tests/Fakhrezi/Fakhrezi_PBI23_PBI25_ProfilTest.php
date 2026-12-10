@@ -9,6 +9,8 @@ use Laravel\Dusk\Browser;
 /** Fakhrezi – PBI-23 s.d. PBI-25: lihat profil, ubah nama/username/email, dan foto profil. */
 class Fakhrezi_PBI23_PBI25_ProfilTest extends FiturTestCase
 {
+    use JedaPelan;
+
     public function test_profil_menampilkan_data_diri_dan_tombol_edit(): void
     {
         $user = $this->mahasiswa(['name' => 'Rani Hijau', 'username' => 'rani.hijau']);
@@ -54,6 +56,7 @@ class Fakhrezi_PBI23_PBI25_ProfilTest extends FiturTestCase
     {
         $lain = $this->mahasiswa(['username' => 'sudah.dipakai']);
         $user = $this->mahasiswa();
+        $usernameAsli = $user->username;
 
         $this->browse(function (Browser $browser) use ($user, $lain) {
             $this->masuk($browser, $user);
@@ -63,6 +66,9 @@ class Fakhrezi_PBI23_PBI25_ProfilTest extends FiturTestCase
             $browser->click('@save-profile')->waitForText('Username sudah dipakai. Pilih username lain.')->assertSee('Username sudah dipakai. Pilih username lain.');
             $this->jeda($browser, 1500);
         });
+
+        // TC-24-02 langkah 3: periksa database, username akun yang login tidak berubah.
+        $this->assertSame($usernameAsli, $user->fresh()->username, 'Username lama harus tetap.');
     }
 
     public function test_mengunggah_foto_profil_tampil_di_halaman_profil(): void

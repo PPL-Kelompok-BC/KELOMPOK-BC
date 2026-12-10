@@ -65,6 +65,24 @@ class ProfileTest extends TestCase
             ->assertSee(route('profile.photo', $user), false);
     }
 
+    /** PBI-23 TC-23-04: halaman profil hanya memuat data akun yang login, tidak data akun lain. */
+    public function test_profil_hanya_menampilkan_data_akun_yang_login(): void
+    {
+        $akunA = $this->mahasiswa(['name' => 'Raka Pratama', 'username' => 'raka_eco', 'email' => 'raka@ecochallenge.test']);
+        $this->mahasiswa(['name' => 'Nadia Putri', 'username' => 'nadia_hijau', 'email' => 'nadia@ecochallenge.test']);
+
+        foreach (['profile.show', 'profile.edit'] as $rute) {
+            $this->actingAs($akunA)
+                ->get(route($rute))
+                ->assertOk()
+                ->assertSee('Raka Pratama')
+                ->assertSee('raka_eco')
+                ->assertDontSee('Nadia Putri')
+                ->assertDontSee('nadia_hijau')
+                ->assertDontSee('nadia@ecochallenge.test');
+        }
+    }
+
     public function test_mahasiswa_bisa_mengubah_nama_username_dan_email(): void
     {
         $user = $this->mahasiswa();

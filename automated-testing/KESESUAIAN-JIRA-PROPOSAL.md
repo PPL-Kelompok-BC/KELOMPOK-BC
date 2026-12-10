@@ -28,6 +28,9 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-21 | Normal: baris sendiri ditandai + username; Eksepsi: di luar 50 besar | `test_leaderboard_mengurutkan_*`, `test_pengguna_di_luar_50_besar_tetap_melihat_barisnya_sendiri` | ✅ |
 | PBI-22 | Normal: poin baru langsung tampil | `test_perubahan_poin_langsung_tampil_setelah_leaderboard_diperbarui` | ✅ |
 | PBI-22 | Eksepsi: cache gagal, hitung dari basis data | – | 🧪 `LeaderboardTest` |
+| PBI-26 | TC-26-01 streak 3 → 4 saat klaim hari baru, tampil di Hasil Klaim dan dashboard; TC-26-02 klaim kedua di hari yang sama | `test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
+| PBI-26 | TC-26-07 Scheduler: kemarin tanpa klaim → 0; TC-26-08 kemarin freeze → tetap | `test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
+| PBI-26 | TC-26-03..06, TC-26-09..11, streak gagal disimpan → klaim dan poin batal | – | 🧪 `StreakTest` |
 
 ## Fakhrezi
 
@@ -39,11 +42,18 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-23 | TC-23-04 hanya data milik sendiri | – | 🧪 PHPUnit |
 | PBI-24 | TC-24-01 ubah nama, username, email + leaderboard | `test_pbi24_tc01_*` | ✅ |
 | PBI-24 | TC-24-02 username milik orang lain ditolak | `test_username_yang_sudah_dipakai_orang_lain_ditolak` | ✅ |
-| PBI-24 | TC-24-03..05 | – | 🧪 PHPUnit |
-| PBI-25 | TC-25-01 foto JPG tersimpan dan tampil | `test_pbi25_tc01_*` (di tes PBI-23 gabungan) | ✅ |
+| PBI-24 | TC-24-03..05 email dipakai/format salah, karakter terlarang, simpan data sendiri | `test_pbi24_tc03_*`, `test_pbi24_tc04_*`, `test_pbi24_tc05_*` | ✅ |
+| PBI-25 | TC-25-01 foto JPG tersimpan dan tampil | `test_pbi23_tc01_dan_pbi25_tc01_*` | ✅ |
 | PBI-25 | TC-25-02 berkas bukan JPG/PNG ditolak, foto lama tetap | `test_pbi25_tc02_*` | ✅ |
 | PBI-25 | TC-25-05 foto lebih dari 2 MB ditolak | `test_pbi25_tc05_*` | ✅ |
-| PBI-25 | TC-25-03, 04, 06 | – | 🧪 PHPUnit |
+| PBI-25 | TC-25-03, 04, 06 foto PNG, ganti foto, akses foto | `test_pbi25_tc03_*`, `test_pbi25_tc04_*`, `test_pbi25_tc06_*` | ✅ |
+| PBI-35 | TC-35-01 daftar judul dan ringkasan; TC-35-03 baca artikel | `test_pbi35_tc01_*`, `test_pbi35_tc03_*` | ✅ |
+| PBI-35 | TC-35-04 tamu → login; TC-35-05 belum ada artikel | `test_pbi35_tc04_*`, `test_pbi35_tc05_*` | ✅ |
+| PBI-35 | TC-35-02, 06, 07, 08 urutan, 404, tanpa ringkasan, draf | – | 🧪 `ArticleTest` |
+| PBI-32 | TC-32-01 daftar klaim terbaru di atas; TC-32-02 klaim dibatalkan dengan alasan | `test_pbi32_tc01_*`, `test_pbi32_tc02_*` | ✅ |
+| PBI-32 | TC-32-03 ringkasan sama dengan dashboard (poin dan streak; emisi dashboard menyusul PBI-29) | `test_pbi32_tc03_*` | ✅ |
+| PBI-32 | TC-32-04 tamu → login; TC-32-05 belum ada aktivitas; TC-32-06 klaim diterima tanpa alasan | `test_pbi32_tc04_*`, `test_pbi32_tc05_*`, `test_pbi32_tc06_*` | ✅ |
+| PBI-32 | TC-32-07 parameter URL; TC-32-08 total tanpa klaim dibatalkan | – | 🧪 `HistoryTest` |
 
 ## Najmi
 

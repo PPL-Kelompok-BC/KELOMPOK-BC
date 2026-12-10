@@ -47,7 +47,7 @@ class DashboardController extends Controller
             'user' => $user,
             'greeting' => $this->greeting(),
             'points' => (int) $user->total_points,
-            'streak' => $streaks->currentStreak($user),
+            'streak' => $streaks->summaryFor($user),
             'streakAtRisk' => $streaks->isAtRisk($user),
             'rank' => $leaderboard->rankOf($user),
             'participants' => $leaderboard->participantCount(),
