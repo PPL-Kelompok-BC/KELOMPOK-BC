@@ -120,10 +120,6 @@ class HistoryTest extends TestCase
         $this->assertStringContainsString('0 poin', $baris);
     }
 
-    /**
-     * Total emisi di dashboard baru ada setelah PBI-29 (Najmi) masuk main, jadi yang dibandingkan
-     * dengan dashboard di sini adalah poin dan streak.
-     */
     public function test_tc32_03_ringkasan_sama_dengan_dashboard(): void
     {
         $riwayat = $this->riwayat($this->a);
@@ -136,6 +132,7 @@ class HistoryTest extends TestCase
 
         $dashboard = $this->actingAs($this->a)->get('/dashboard')->assertOk();
         $this->assertSame($ringkasan['points'], $dashboard->viewData('points'));
+        $this->assertSame(['value' => '700', 'unit' => 'g'], $dashboard->viewData('co2e'));
         $dashboard->assertSee('2 hari');
     }
 

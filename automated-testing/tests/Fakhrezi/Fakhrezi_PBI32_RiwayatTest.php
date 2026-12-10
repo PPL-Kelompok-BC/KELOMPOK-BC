@@ -92,7 +92,7 @@ class Fakhrezi_PBI32_RiwayatTest extends FiturTestCase
         });
     }
 
-    /** Total emisi di dashboard menyusul di PBI-29, jadi dashboard dibandingkan pada poin dan streak. */
+    /** Poin, streak, dan total emisi di riwayat harus sama dengan yang tampil di dashboard. */
     public function test_pbi32_tc03_ringkasan_sama_dengan_dashboard(): void
     {
         [$a] = $this->akunA();
@@ -106,6 +106,7 @@ class Fakhrezi_PBI32_RiwayatTest extends FiturTestCase
 
             $browser->visit('/dashboard')->waitFor('@dashboard-streak', 10)
                 ->assertSeeIn('section[aria-label="Ringkasan"]', '30')
+                ->assertSeeIn('section[aria-label="Ringkasan"]', '700 g')
                 ->assertSeeIn('@dashboard-streak', '2 hari');
             $this->jeda($browser, 1500);
         });

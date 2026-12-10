@@ -52,7 +52,7 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-35 | TC-35-04 tamu → login; TC-35-05 belum ada artikel | `test_pbi35_tc04_*`, `test_pbi35_tc05_*` | ✅ |
 | PBI-35 | TC-35-02, 06, 07, 08 urutan, 404, tanpa ringkasan, draf | – | 🧪 `ArticleTest` |
 | PBI-32 | TC-32-01 daftar klaim terbaru di atas; TC-32-02 klaim dibatalkan dengan alasan | `test_pbi32_tc01_*`, `test_pbi32_tc02_*` | ✅ |
-| PBI-32 | TC-32-03 ringkasan sama dengan dashboard (poin dan streak; emisi dashboard menyusul PBI-29) | `test_pbi32_tc03_*` | ✅ |
+| PBI-32 | TC-32-03 ringkasan sama dengan dashboard (poin, streak, dan total emisi) | `test_pbi32_tc03_*` | ✅ |
 | PBI-32 | TC-32-04 tamu → login; TC-32-05 belum ada aktivitas; TC-32-06 klaim diterima tanpa alasan | `test_pbi32_tc04_*`, `test_pbi32_tc05_*`, `test_pbi32_tc06_*` | ✅ |
 | PBI-32 | TC-32-07 parameter URL; TC-32-08 total tanpa klaim dibatalkan | – | 🧪 `HistoryTest` |
 
