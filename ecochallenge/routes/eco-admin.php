@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\StreakFreezeController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminChallengeController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // PBI-05 sampai PBI-11: Pengelolaan kategori dan challenge.
@@ -63,6 +64,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/admin/streak-freezes/{streakFreeze}', [StreakFreezeController::class, 'destroy'])
         ->name('admin.streak-freezes.destroy');
 });
+
+// PBI-44: Mengunduh laporan rekap dashboard admin dalam format PDF per periode.
+Route::middleware(['auth', 'active', 'role:admin'])
+    ->get('/admin/dashboard/report-pdf', [DashboardController::class, 'downloadReportPdf'])
+    ->name('admin.dashboard.report-pdf');
 
 // PBI-39 dan PBI-40: Pengelolaan akun pengguna oleh admin.
 Route::middleware(['auth', 'active', 'role:admin'])
