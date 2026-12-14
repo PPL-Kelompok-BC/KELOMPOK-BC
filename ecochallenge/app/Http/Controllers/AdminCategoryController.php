@@ -9,6 +9,9 @@ use Illuminate\View\View;
 
 class AdminCategoryController extends Controller
 {
+    /** Alamat halaman daftar kategori, dipakai ulang setelah tambah, ubah, dan hapus. */
+    private const INDEX_URL = '/admin/categories';
+
     public function index(Request $request): View
     {
         if ($request->user()?->role !== 'admin') {
@@ -43,7 +46,7 @@ class AdminCategoryController extends Controller
             'is_active' => true,
         ]);
 
-        return redirect('/admin/categories')
+        return redirect(self::INDEX_URL)
             ->with('success', 'Kategori baru berhasil ditambahkan.');
     }
 
@@ -67,7 +70,7 @@ class AdminCategoryController extends Controller
             'description' => $validated['description'] ?? null,
         ]);
 
-        return redirect('/admin/categories')
+        return redirect(self::INDEX_URL)
             ->with('success', 'Kategori berhasil diperbarui.');
     }
 
@@ -78,13 +81,13 @@ class AdminCategoryController extends Controller
         }
 
         if ($category->challenges()->count() > 0) {
-            return redirect('/admin/categories')
+            return redirect(self::INDEX_URL)
                 ->with('error', 'Kategori yang masih memiliki challenge tidak dapat dihapus.');
         }
 
         $category->delete();
 
-        return redirect('/admin/categories')
+        return redirect(self::INDEX_URL)
             ->with('success', 'Kategori berhasil dihapus.');
     }
 }
