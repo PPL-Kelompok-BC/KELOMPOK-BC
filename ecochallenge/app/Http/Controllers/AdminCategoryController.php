@@ -9,10 +9,13 @@ use Illuminate\View\View;
 
 class AdminCategoryController extends Controller
 {
+    /** Pesan saat non-admin mencoba mengakses halaman admin. */
+    private const MSG_ADMIN_ONLY = 'Akses ditolak. Halaman ini hanya untuk Admin.';
+
     public function index(Request $request): View
     {
         if ($request->user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak. Halaman ini hanya untuk Admin.');
+            abort(403, self::MSG_ADMIN_ONLY);
         }
 
         $categories = Category::withCount('challenges')
@@ -25,7 +28,7 @@ class AdminCategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if ($request->user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak. Halaman ini hanya untuk Admin.');
+            abort(403, self::MSG_ADMIN_ONLY);
         }
 
         $validated = $request->validate([
@@ -50,7 +53,7 @@ class AdminCategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         if ($request->user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak. Halaman ini hanya untuk Admin.');
+            abort(403, self::MSG_ADMIN_ONLY);
         }
 
         $validated = $request->validate([
@@ -74,7 +77,7 @@ class AdminCategoryController extends Controller
     public function destroy(Request $request, Category $category): RedirectResponse
     {
         if ($request->user()?->role !== 'admin') {
-            abort(403, 'Akses ditolak. Halaman ini hanya untuk Admin.');
+            abort(403, self::MSG_ADMIN_ONLY);
         }
 
         if ($category->challenges()->count() > 0) {
