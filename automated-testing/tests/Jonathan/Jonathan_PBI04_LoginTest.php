@@ -6,10 +6,14 @@ use Tests\Browser\Fitur\FiturTestCase;
 
 use Laravel\Dusk\Browser;
 
-/** Jonathan – PBI-04 (SCRUM-24): login, logout, pengalihan sesuai peran (termasuk dashboard admin), dan batas percobaan login. */
+/**
+ * Jonathan – PBI-04 (SCRUM-24): login, logout, pengalihan sesuai peran (termasuk dashboard admin), dan batas percobaan login.
+ * Nama tes test_tcXX_ = nomor test case di kartu Jira (TC-05 s.d. TC-12);
+ * test_tambahan_ = pengecekan di luar test case Jira.
+ */
 class Jonathan_PBI04_LoginTest extends FiturTestCase
 {
-    public function test_kata_sandi_salah_menampilkan_pesan_tanpa_membocorkan_penyebab(): void
+    public function test_tc07_kata_sandi_salah_menampilkan_pesan_generik(): void
     {
         $user = $this->mahasiswa();
 
@@ -20,7 +24,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_mahasiswa_masuk_ke_dashboard_mahasiswa(): void
+    public function test_tc05_login_mahasiswa_masuk_ke_dashboard_mahasiswa(): void
     {
         $user = $this->mahasiswa();
 
@@ -31,7 +35,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_admin_masuk_ke_dashboard_admin(): void
+    public function test_tc06_login_admin_masuk_ke_dashboard_admin(): void
     {
         $admin = $this->admin();
 
@@ -42,7 +46,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_mahasiswa_tidak_boleh_membuka_halaman_admin(): void
+    public function test_tc12_mahasiswa_membuka_halaman_admin_ditolak_403(): void
     {
         $user = $this->mahasiswa();
 
@@ -56,7 +60,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_akun_nonaktif_tidak_bisa_masuk(): void
+    public function test_tc09_akun_nonaktif_tidak_bisa_masuk(): void
     {
         $user = $this->mahasiswa(['is_active' => false]);
 
@@ -67,7 +71,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_keluar_mengakhiri_sesi_dan_dashboard_kembali_meminta_login(): void
+    public function test_tc10_logout_lalu_halaman_terproteksi_meminta_login(): void
     {
         $user = $this->mahasiswa();
 
@@ -85,7 +89,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_setelah_lima_kali_gagal_login_ditahan_dengan_hitung_mundur(): void
+    public function test_tc08_percobaan_keenam_setelah_lima_kali_gagal_ditahan(): void
     {
         $user = $this->mahasiswa(['email' => 'throttle.'.uniqid().'@student.telkomuniversity.ac.id']);
 
@@ -104,7 +108,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
         });
     }
 
-    public function test_dashboard_admin_menampilkan_ringkasan_dan_pintasan(): void
+    public function test_tambahan_dashboard_admin_menampilkan_ringkasan_dan_pintasan(): void
     {
         $admin = $this->admin();
         $this->mahasiswa();
@@ -125,7 +129,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
     // ===== Kasus uji tambahan dari test case Jira =====
 
     /** PBI-04 TC-07: email yang tidak terdaftar mendapat pesan generik yang sama. */
-    public function test_pbi04_tc07_email_tidak_terdaftar_mendapat_pesan_generik(): void
+    public function test_tc07_email_tidak_terdaftar_mendapat_pesan_generik(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/login')->waitForText('Masuk.')
@@ -139,7 +143,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
     }
 
     /** PBI-04 TC-09: akun nonaktif ditolak dengan pesan yang menyebut akun dinonaktifkan. */
-    public function test_pbi04_tc09_akun_nonaktif_ditolak_dengan_pesan(): void
+    public function test_tc09_akun_nonaktif_ditolak_dengan_pesan(): void
     {
         $user = $this->mahasiswa(['is_active' => false]);
 
@@ -152,7 +156,7 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
     }
 
     /** PBI-04 TC-11: tamu yang membuka halaman terproteksi diarahkan ke login. */
-    public function test_pbi04_tc11_tamu_membuka_halaman_terproteksi_diarahkan_ke_login(): void
+    public function test_tc11_tamu_membuka_halaman_terproteksi_diarahkan_ke_login(): void
     {
         $this->browse(function (Browser $browser) {
             foreach (['/dashboard', '/profil', '/leaderboard', '/claims', '/admin'] as $alamat) {

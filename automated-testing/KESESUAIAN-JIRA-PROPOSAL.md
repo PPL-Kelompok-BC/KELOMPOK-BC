@@ -9,31 +9,35 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 
 ## Jonathan
 
-| PBI | Test case / kriteria | Tes | Status |
+Nama tes memuat nomor test case Jira: `test_tcXX_...` (PBI-03/04) atau `test_tcPBI_XX_...` (PBI-19 ke atas).
+Tes berawalan `test_tambahan_` mengecek hal di luar test case Jira (validasi tampilan, dashboard admin).
+
+| PBI (Jira) | Test case Jira | Tes Dusk | Status |
 |---|---|---|---|
-| PBI-03 | TC-01 registrasi valid → dashboard, kata sandi ter-hash | `test_registrasi_berhasil_lalu_masuk_ke_dashboard_mahasiswa`, `test_pbi03_tc01_akun_tersimpan_dengan_kata_sandi_ter_hash_dan_streak_awal_nol` | ✅ |
-| PBI-03 | TC-01 streak awal bernilai 0 | `test_pbi03_tc01_baris_streak_awal_nol_dibuat_saat_registrasi` | ✅ (Temuan 1 sudah diperbaiki) |
-| PBI-03 | TC-02 email dipakai, TC-03 username dipakai | `test_username_dan_email_yang_sudah_dipakai_ditolak` | ✅ |
-| PBI-03 | TC-04 kata sandi 5 karakter / konfirmasi beda | `test_pbi03_tc04_*` (2 tes) | ✅ |
-| PBI-04 | TC-05, TC-06 login mahasiswa dan admin | `test_mahasiswa_masuk_ke_dashboard_mahasiswa`, `test_admin_masuk_ke_dashboard_admin` | ✅ |
-| PBI-04 | TC-07 kredensial salah / email tidak terdaftar | `test_kata_sandi_salah_*`, `test_pbi04_tc07_*` | ✅ |
-| PBI-04 | TC-08 pembatasan login (percobaan ke-6) | `test_setelah_lima_kali_gagal_login_ditahan_dengan_hitung_mundur` | ✅ |
-| PBI-04 | TC-09 akun nonaktif | `test_akun_nonaktif_tidak_bisa_masuk`, `test_pbi04_tc09_*` | ✅ (Temuan 2) |
-| PBI-04 | TC-10 logout | `test_keluar_mengakhiri_sesi_dan_dashboard_kembali_meminta_login` | ✅ |
-| PBI-04 | TC-11 tamu ke halaman terproteksi | `test_pbi04_tc11_*` | ✅ |
-| PBI-04 | TC-12 mahasiswa ke halaman admin (403) | `test_mahasiswa_tidak_boleh_membuka_halaman_admin` | ✅ |
-| PBI-19 | Normal: klaim 10 poin menaikkan 20 → 30 | `test_poin_bertambah_otomatis_dan_peringkat_naik_setelah_klaim_disetujui` | ✅ |
-| PBI-19 | Eksepsi: penyimpanan gagal, poin tidak berubah | – | 🧪 `ClaimPointsTest` |
-| PBI-20 | Normal: poin tertinggi urutan pertama; Eksepsi: akun nonaktif tidak tampil | `test_leaderboard_mengurutkan_berdasarkan_poin_dan_menandai_posisi_sendiri` | ✅ |
-| PBI-21 | Normal: baris sendiri ditandai + username; Eksepsi: di luar 50 besar | `test_leaderboard_mengurutkan_*`, `test_pengguna_di_luar_50_besar_tetap_melihat_barisnya_sendiri` | ✅ |
-| PBI-22 | Normal: poin baru langsung tampil | `test_perubahan_poin_langsung_tampil_setelah_leaderboard_diperbarui` | ✅ |
-| PBI-22 | Eksepsi: cache gagal, hitung dari basis data | – | 🧪 `LeaderboardTest` |
-| PBI-26 | TC-26-01 streak 3 → 4 saat klaim hari baru, tampil di Hasil Klaim dan dashboard; TC-26-02 klaim kedua di hari yang sama | `test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
-| PBI-26 | TC-26-07 Scheduler: kemarin tanpa klaim → 0; TC-26-08 kemarin freeze → tetap | `test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
-| PBI-26 | TC-26-03..06, TC-26-09..11, streak gagal disimpan → klaim dan poin batal | – | 🧪 `StreakTest` |
-| PBI-28 | TC-28-01 klaim kemarin dibatalkan → streak putus (dilihat di dashboard) | `test_pbi28_klaim_kemarin_dibatalkan_streak_putus` | ✅ (pembatalan lewat `ClaimService::cancel`, tombol admin menunggu PBI-38) |
-| PBI-28 | TC-28-02 klaim hari ini dibatalkan → streak dan poin kembali | `test_pbi28_klaim_hari_ini_dibatalkan_streak_dan_poin_kembali` | ✅ |
-| PBI-28 | TC-28-03..05 lewati freeze, longest terkoreksi, gagal → semua batal | – | 🧪 `StreakRecalculateTest` |
+| PBI-03 (SCRUM-23) | TC-01 registrasi valid → dashboard, sandi ter-hash, streak awal 0 | `test_tc01_registrasi_valid_*`, `test_tc01_akun_tersimpan_*`, `test_tc01_baris_streak_awal_nol_*` | ✅ |
+| PBI-03 | TC-02 email dipakai, TC-03 username dipakai | `test_tc02_tc03_email_dan_username_yang_sudah_dipakai_ditolak` | ✅ |
+| PBI-03 | TC-04 sandi < 8, TC-04b konfirmasi tidak cocok | `test_tc04_*`, `test_tc04b_*` | ✅ |
+| PBI-03 | TC-13 registrasi tidak bisa membuat Admin | `test_tc13_registrasi_tidak_bisa_membuat_akun_admin` | ✅ |
+| PBI-04 (SCRUM-24) | TC-05 login mahasiswa, TC-06 login admin | `test_tc05_*`, `test_tc06_*` | ✅ |
+| PBI-04 | TC-07 kredensial salah / email tidak terdaftar | `test_tc07_kata_sandi_salah_*`, `test_tc07_email_tidak_terdaftar_*` | ✅ |
+| PBI-04 | TC-08 percobaan keenam ditahan | `test_tc08_percobaan_keenam_setelah_lima_kali_gagal_ditahan` | ✅ |
+| PBI-04 | TC-09 akun nonaktif | `test_tc09_akun_nonaktif_tidak_bisa_masuk`, `test_tc09_akun_nonaktif_ditolak_dengan_pesan` | ✅ |
+| PBI-04 | TC-10 logout, TC-11 tamu → login, TC-12 mahasiswa → /admin 403 | `test_tc10_*`, `test_tc11_*`, `test_tc12_*` | ✅ |
+| PBI-19 (SCRUM-31) | TC-19-01 poin 20 → 30; TC-19-02 Hasil Klaim (poin, total, peringkat, emisi) | `test_tc19_01_tc19_02_poin_bertambah_dan_hasil_klaim_menampilkan_poin_peringkat_emisi` | ✅ |
+| PBI-19 | TC-19-03 transaksi gagal, TC-19-04 verifikasi gagal, TC-19-05 tidak ada poin ganda | – | 🧪 PHPUnit `ClaimPointsTest` |
+| PBI-20 (SCRUM-32) | TC-20-01 urutan poin, TC-20-03 nonaktif & admin tidak tampil, TC-20-04 baris sendiri ditandai | `test_tc20_01_tc20_03_tc20_04_*` | ✅ |
+| PBI-20 | TC-20-02 poin sama → urut username | `test_tc20_02_poin_sama_diurutkan_menurut_username` | ✅ |
+| PBI-20 | TC-20-05 di luar 50 besar | `test_tc20_05_di_luar_50_besar_barisnya_tetap_tampil` | ✅ |
+| PBI-20 | TC-20-06 pembaruan maks. 2 detik | `test_tc20_06_poin_baru_tampil_maksimal_2_detik` | ✅ |
+| PBI-20 | TC-20-07 cache gagal | – | 🧪 PHPUnit `LeaderboardTest` |
+| PBI-20 | TC-20-08 tamu → login, TC-20-09 belum ada peringkat | `test_tc20_08_*`, `test_tc20_09_*` | ✅ |
+| PBI-26 (SCRUM-35) | TC-26-01 streak 3 → 4, TC-26-02 klaim kedua di hari sama tetap | `test_tc26_01_tc26_02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
+| PBI-26 | TC-26-07 Scheduler reset → 0, TC-26-08 kemarin freeze → tetap | `test_tc26_07_tc26_08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
+| PBI-26 | TC-26-03..06, TC-26-09..11 | – | 🧪 PHPUnit `StreakTest` |
+| PBI-28 (SCRUM-37) | TC-28-01 batalkan satu-satunya klaim kemarin → streak 0, longest 1 | `test_tc28_01_batalkan_satu_satunya_klaim_kemarin_streak_putus` | ✅ (pembatalan lewat `ClaimService::cancel`, tombol admin = PBI-38) |
+| PBI-28 | TC-28-02 batalkan satu dari dua klaim di hari yang sama → streak tetap | `test_tc28_02_batalkan_satu_dari_dua_klaim_di_hari_yang_sama_streak_tetap` | ✅ |
+| PBI-28 | TC-28-03 hitung ulang melewati tanggal freeze | `test_tc28_03_hitung_ulang_melewati_tanggal_freeze` | ✅ |
+| PBI-28 | TC-28-04 longest terkoreksi, TC-28-05 gagal → semua batal | – | 🧪 PHPUnit `StreakRecalculateTest` |
 
 ## Fakhrezi
 
