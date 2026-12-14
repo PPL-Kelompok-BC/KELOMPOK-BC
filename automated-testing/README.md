@@ -48,7 +48,7 @@ KELOMPOK-BC/
 Berkas bernama `*_KasusEksepsi*Test.php` melengkapi tiap PBI dengan **test case di kartu Jira**
 (PBI-03, 04, 12, 13, 14, 23, 24, 25: ID `TC-xx`) dan **kriteria penerimaan Normal/Eksepsi di
 proposal** (PBI-05 s.d. 11, 15 s.d. 22, yang kartu Jira-nya belum berisi test case). Nama tiap
-tes memuat PBI dan ID test case-nya, mis. `test_pbi04_tc09_akun_nonaktif_ditolak_dengan_pesan`.
+tes memuat PBI dan ID test case-nya, mis. `test_tc09_akun_nonaktif_ditolak_dengan_pesan`.
 
 | Anggota | Berkas tambahan | Acuan |
 |---|---|---|
@@ -140,7 +140,7 @@ cd KELOMPOK-BC\automated-testing
 .\jalankan.ps1                                    # SEMUA tes
 .\jalankan.ps1 -Anggota Jonathan                  # semua tes milik satu anggota
 .\jalankan.ps1 -Berkas Jonathan_PBI04_LoginTest   # satu berkas
-.\jalankan.ps1 -Berkas Jonathan_PBI04_LoginTest -Filter test_admin_masuk_ke_dashboard_admin   # satu tes
+.\jalankan.ps1 -Berkas Jonathan_PBI04_LoginTest -Filter test_tc06_login_admin_masuk_ke_dashboard_admin   # satu tes
 .\jalankan.ps1 -Anggota Alexander -Jeda 1500      # lebih pelan, lebih mudah ditonton
 .\jalankan.ps1 -TanpaTampil                       # tanpa jendela browser (cepat, untuk CI)
 ```
@@ -189,7 +189,7 @@ php artisan dusk ../automated-testing/tests/Hafidz/Hafidz_PBI08_PBI11_KelolaChal
 php artisan dusk ../automated-testing/tests/Seto/Seto_PBI05_PBI07_KelolaKategoriTest.php
 
 # Satu tes di dalam berkas
-php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI04_LoginTest.php --filter=test_admin_masuk_ke_dashboard_admin
+php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI04_LoginTest.php --filter=test_tc06_login_admin_masuk_ke_dashboard_admin
 ```
 
 ## Melihat data hasil tes di phpMyAdmin (MySQL)

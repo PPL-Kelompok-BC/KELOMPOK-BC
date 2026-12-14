@@ -26,7 +26,7 @@ class Jonathan_PBI26_StreakHarianTest extends FiturTestCase
     }
 
     /** TC-26-01 dan TC-26-02: klaim hari ini setelah klaim kemarin menaikkan streak 3 → 4; klaim kedua tidak menambah. */
-    public function test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru(): void
+    public function test_tc26_01_tc26_02_streak_bertambah_saat_klaim_diterima_di_hari_baru(): void
     {
         $user = $this->mahasiswa();
         $this->streak($user, 3, 3, today()->subDay()->toDateString());
@@ -65,7 +65,7 @@ class Jonathan_PBI26_StreakHarianTest extends FiturTestCase
     }
 
     /** TC-26-07 dan TC-26-08: Scheduler membuat streak 0 bila kemarin terlewat, kecuali kemarin tanggal freeze. */
-    public function test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze(): void
+    public function test_tc26_07_tc26_08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze(): void
     {
         $putus = $this->mahasiswa();
         $this->streak($putus, 4, 4, today()->subDays(2)->toDateString());
