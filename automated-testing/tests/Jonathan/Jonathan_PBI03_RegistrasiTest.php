@@ -9,10 +9,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Dusk\Browser;
 
-/** Jonathan – PBI-03 (SCRUM-23): registrasi akun mahasiswa. */
+/**
+ * Jonathan – PBI-03 (SCRUM-23): registrasi akun mahasiswa.
+ * Nama tes test_tcXX_ = nomor test case di kartu Jira (TC-01 s.d. TC-04b, TC-13);
+ * test_tambahan_ = pengecekan tampilan/validasi di luar test case Jira.
+ */
 class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
 {
-    public function test_formulir_kosong_menampilkan_pesan_kesalahan_per_kolom(): void
+    public function test_tambahan_formulir_kosong_menampilkan_pesan_kesalahan_per_kolom(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->waitForText('Buat akunmu.');
@@ -29,7 +33,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         });
     }
 
-    public function test_pratinjau_username_dan_penguat_kata_sandi_bereaksi_saat_mengetik(): void
+    public function test_tambahan_pratinjau_username_dan_penguat_kata_sandi_bereaksi_saat_mengetik(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register');
@@ -57,7 +61,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         });
     }
 
-    public function test_tombol_lihat_sandi_mengubah_tipe_kolom(): void
+    public function test_tambahan_tombol_lihat_sandi_mengubah_tipe_kolom(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->type('password', 'rahasia123');
@@ -70,7 +74,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         });
     }
 
-    public function test_registrasi_berhasil_lalu_masuk_ke_dashboard_mahasiswa(): void
+    public function test_tc01_registrasi_valid_lalu_masuk_ke_dashboard_mahasiswa(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register');
@@ -98,7 +102,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         $this->assertDatabaseHas('users', ['username' => 'rani.hijau', 'role' => 'mahasiswa', 'is_active' => 1]);
     }
 
-    public function test_username_dan_email_yang_sudah_dipakai_ditolak(): void
+    public function test_tc02_tc03_email_dan_username_yang_sudah_dipakai_ditolak(): void
     {
         $ada = $this->mahasiswa(['username' => 'sudah.ada', 'email' => 'sudah@ada.test']);
 
@@ -120,7 +124,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         });
     }
 
-    public function test_username_dengan_huruf_besar_atau_spasi_ditolak(): void
+    public function test_tambahan_username_dengan_huruf_besar_atau_spasi_ditolak(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')
@@ -140,7 +144,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
     // ===== Kasus uji tambahan dari test case Jira =====
 
     /** PBI-03 TC-01: akun tersimpan dengan kata sandi ter-hash dan streak awal bernilai 0. */
-    public function test_pbi03_tc01_akun_tersimpan_dengan_kata_sandi_ter_hash_dan_streak_awal_nol(): void
+    public function test_tc01_akun_tersimpan_dengan_kata_sandi_ter_hash(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->waitForText('Buat akunmu.')
@@ -163,7 +167,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
      * PBI-03 TC-01 (bagian streak): sesuai UC-01 langkah 5 di proposal, registrasi membuat baris
      * streak awal bernilai 0 bersamaan dengan akun.
      */
-    public function test_pbi03_tc01_baris_streak_awal_nol_dibuat_saat_registrasi(): void
+    public function test_tc01_baris_streak_awal_nol_dibuat_saat_registrasi(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->waitForText('Buat akunmu.')
@@ -183,7 +187,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
     }
 
     /** PBI-03 TC-04: kata sandi 5 karakter ditolak. */
-    public function test_pbi03_tc04_kata_sandi_kurang_dari_8_karakter_ditolak(): void
+    public function test_tc04_kata_sandi_kurang_dari_8_karakter_ditolak(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->waitForText('Buat akunmu.')
@@ -200,7 +204,7 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
     }
 
     /** PBI-03 TC-04: konfirmasi kata sandi berbeda ditolak. */
-    public function test_pbi03_tc04_konfirmasi_kata_sandi_berbeda_ditolak(): void
+    public function test_tc04b_konfirmasi_kata_sandi_tidak_cocok_ditolak(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->visit('/register')->waitForText('Buat akunmu.')
@@ -214,5 +218,26 @@ class Jonathan_PBI03_RegistrasiTest extends FiturTestCase
         });
 
         $this->assertDatabaseMissing('users', ['username' => 'rani.beda']);
+    }
+
+    /** TC-13: permintaan registrasi yang disisipi role=admin tetap menghasilkan akun Mahasiswa, dan /admin ditolak 403. */
+    public function test_tc13_registrasi_tidak_bisa_membuat_akun_admin(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/register')->waitForText('Buat akunmu.')
+                ->type('name', 'Penyusup')->type('username', 'penyusup')
+                ->type('email', 'penyusup@student.telkomuniversity.ac.id')
+                ->type('password', self::KATA_SANDI)->type('password_confirmation', self::KATA_SANDI);
+
+            // Sisipkan kolom tersembunyi role=admin ke formulir, seolah-olah permintaannya dimanipulasi.
+            $browser->script("document.querySelector('form[action$=\"register\"]').insertAdjacentHTML('beforeend', '<input type=hidden name=role value=admin>');");
+            $this->jeda($browser);
+            $browser->press('Daftar')->waitForLocation('/dashboard')->waitForText('DASHBOARD MAHASISWA');
+
+            $browser->visit('/admin')->assertSee('403');
+            $this->jeda($browser, 1200);
+        });
+
+        $this->assertSame('mahasiswa', User::where('username', 'penyusup')->sole()->role);
     }
 }

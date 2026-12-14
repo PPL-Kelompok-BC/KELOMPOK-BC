@@ -8,10 +8,13 @@ use App\Models\User;
 use App\Services\LeaderboardService;
 use Laravel\Dusk\Browser;
 
-/** Jonathan – PBI-20 (SCRUM-32, gabungan PBI-21 dan PBI-22): leaderboard, penanda posisi sendiri, dan pembaruan cepat. */
+/**
+ * Jonathan – PBI-20 (SCRUM-32, gabungan PBI-21 dan PBI-22): leaderboard, penanda posisi sendiri, dan pembaruan cepat.
+ * Test case Jira: TC-20-01 s.d. TC-20-09 (TC-20-07 "cache gagal" diuji di PHPUnit LeaderboardTest).
+ */
 class Jonathan_PBI20_LeaderboardTest extends FiturTestCase
 {
-    public function test_leaderboard_mengurutkan_berdasarkan_poin_dan_menandai_posisi_sendiri(): void
+    public function test_tc20_01_tc20_03_tc20_04_urutan_poin_tanpa_nonaktif_admin_dan_baris_sendiri_ditandai(): void
     {
         $this->mahasiswa(['username' => 'juara.satu', 'total_points' => 900]);
         $this->mahasiswa(['username' => 'juara.dua', 'total_points' => 700]);
@@ -41,7 +44,7 @@ class Jonathan_PBI20_LeaderboardTest extends FiturTestCase
         });
     }
 
-    public function test_leaderboard_kosong_menampilkan_keadaan_kosong(): void
+    public function test_tc20_09_belum_ada_peringkat_menampilkan_pesan(): void
     {
         $admin = $this->admin();
 
@@ -53,7 +56,7 @@ class Jonathan_PBI20_LeaderboardTest extends FiturTestCase
         });
     }
 
-    public function test_pengguna_di_luar_50_besar_tetap_melihat_barisnya_sendiri(): void
+    public function test_tc20_05_di_luar_50_besar_barisnya_tetap_tampil(): void
     {
         for ($i = 1; $i <= 55; $i++) {
             $this->mahasiswa(['username' => sprintf('peserta%02d', $i), 'total_points' => 1000 - $i]);
@@ -73,7 +76,7 @@ class Jonathan_PBI20_LeaderboardTest extends FiturTestCase
         });
     }
 
-    public function test_perubahan_poin_langsung_tampil_setelah_leaderboard_diperbarui(): void
+    public function test_tc20_06_poin_baru_tampil_maksimal_2_detik(): void
     {
         $saya = $this->mahasiswa(['total_points' => 20]);
         $lawan = $this->mahasiswa(['total_points' => 30]);
@@ -92,5 +95,31 @@ class Jonathan_PBI20_LeaderboardTest extends FiturTestCase
 
         $this->assertLessThanOrEqual(2, LeaderboardService::CACHE_TTL_SECONDS);
         $this->assertSame(1, app(LeaderboardService::class)->rankOf(User::find($saya->id)));
+    }
+
+    /** TC-20-02: dua mahasiswa dengan poin sama diurutkan menurut username (abjad). */
+    public function test_tc20_02_poin_sama_diurutkan_menurut_username(): void
+    {
+        $this->mahasiswa(['username' => 'zaki.hijau', 'total_points' => 100]);
+        $this->mahasiswa(['username' => 'andi.hijau', 'total_points' => 100]);
+        $saya = $this->mahasiswa(['username' => 'saya.ketiga', 'total_points' => 10]);
+
+        $this->browse(function (Browser $browser) use ($saya) {
+            $this->masuk($browser, $saya);
+            $browser->waitForLocation('/dashboard')->visit('/leaderboard')->waitForText('andi.hijau');
+            $this->jeda($browser, 1200);
+
+            $urutan = $browser->script('return [...document.querySelectorAll("[data-row]")].map(e => e.dataset.username);');
+            $this->assertSame(['andi.hijau', 'zaki.hijau', 'saya.ketiga'], $urutan[0]);
+        });
+    }
+
+    /** TC-20-08: tamu (belum login) yang membuka /leaderboard diarahkan ke halaman login. */
+    public function test_tc20_08_tamu_membuka_leaderboard_diarahkan_ke_login(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/leaderboard')->waitForText('Masuk.')->assertPathIs('/login');
+            $this->jeda($browser, 1000);
+        });
     }
 }

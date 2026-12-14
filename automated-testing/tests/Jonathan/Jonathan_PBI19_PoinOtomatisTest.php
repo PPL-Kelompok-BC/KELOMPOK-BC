@@ -10,10 +10,13 @@ use Laravel\Dusk\Browser;
 /** Jonathan – PBI-19 (SCRUM-31): poin bertambah otomatis saat klaim diterima. */
 class Jonathan_PBI19_PoinOtomatisTest extends FiturTestCase
 {
-    public function test_poin_bertambah_otomatis_dan_peringkat_naik_setelah_klaim_disetujui(): void
+    /**
+     * TC-19-01: mahasiswa 20 poin mengirim bukti valid untuk challenge 10 poin → klaim diterima, total 30.
+     * TC-19-02: halaman Hasil Klaim menampilkan poin klaim, total poin, peringkat, dan total estimasi emisi.
+     * (TC-19-03 s.d. TC-19-05 diuji di PHPUnit karena butuh memaksa kegagalan di server.)
+     */
+    public function test_tc19_01_tc19_02_poin_bertambah_dan_hasil_klaim_menampilkan_poin_peringkat_emisi(): void
     {
-        // Proposal UC-06 + PBI-19: klaim challenge 10 poin yang lolos verifikasi langsung diterima,
-        // dan total poin naik dari 20 menjadi 30 dalam satu transaksi.
         $user = $this->mahasiswa(['total_points' => 20]);
         $this->mahasiswa(['total_points' => 25]);
         $challenge = $this->challenge(null, ['title' => 'Pisahkan Sampah', 'points' => 10]);
@@ -33,6 +36,12 @@ class Jonathan_PBI19_PoinOtomatisTest extends FiturTestCase
                 ->assertSee('Diterima')
                 ->assertSeeIn('@claim-status-message', 'Klaim diterima. +10 poin ditambahkan.')
                 ->assertSeeIn('@claim-result-total', '30');
+
+            // TC-19-02: kartu Hasil Klaim lengkap (poin klaim, peringkat, total emisi).
+            $browser->assertSeeIn('@claim-result', '+10')
+                ->assertSeeIn('@claim-result', 'Peringkat')
+                ->assertSeeIn('@claim-result', '#1')
+                ->assertSeeIn('@claim-result', 'Total estimasi emisi');
             $this->jeda($browser, 1500);
 
             // 3) Poin dan peringkat baru terlihat di dashboard dan leaderboard (PBI-20).
@@ -44,6 +53,8 @@ class Jonathan_PBI19_PoinOtomatisTest extends FiturTestCase
         });
 
         $this->assertSame(30, $user->fresh()->total_points);
-        $this->assertSame('approved', Claim::where('user_id', $user->id)->sole()->status);
+        $klaim = Claim::where('user_id', $user->id)->sole();
+        $this->assertSame('approved', $klaim->status);
+        $this->assertSame(10, (int) $klaim->points_awarded);
     }
 }
