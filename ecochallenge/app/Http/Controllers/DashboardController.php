@@ -21,6 +21,9 @@ class DashboardController extends Controller
     /** Jumlah challenge belum dikerjakan yang ditampilkan di dashboard. */
     public const TODO_LIMIT = 6;
 
+    /** Format tampilan tanggal periode pada laporan admin. */
+    private const PERIOD_DATE_FORMAT = 'd M Y';
+
     /**
      * Dashboard mahasiswa.
      * PBI-29: poin, streak, peringkat, total estimasi emisi.
@@ -178,15 +181,17 @@ class DashboardController extends Controller
     private function formatPeriodLabel(?string $startDate, ?string $endDate): string
     {
         if ($startDate && $endDate) {
-            return Carbon::parse($startDate)->translatedFormat('d M Y') . ' s.d. ' . Carbon::parse($endDate)->translatedFormat('d M Y');
+            return Carbon::parse($startDate)->translatedFormat(self::PERIOD_DATE_FORMAT)
+                . ' s.d. '
+                . Carbon::parse($endDate)->translatedFormat(self::PERIOD_DATE_FORMAT);
         }
 
         if ($startDate) {
-            return 'Mulai ' . Carbon::parse($startDate)->translatedFormat('d M Y');
+            return 'Mulai ' . Carbon::parse($startDate)->translatedFormat(self::PERIOD_DATE_FORMAT);
         }
 
         if ($endDate) {
-            return 'Sampai ' . Carbon::parse($endDate)->translatedFormat('d M Y');
+            return 'Sampai ' . Carbon::parse($endDate)->translatedFormat(self::PERIOD_DATE_FORMAT);
         }
 
         return 'Semua Periode';
