@@ -33,33 +33,54 @@
         </div>
     </section>
 
-    {{-- Angka ringkas --}}
+    {{-- Peringatan streak hampir terputus (PBI-31): mulai 18.00 WIB, streak >= 1, belum ada klaim diterima hari ini --}}
+    @if ($streakAtRisk)
+        <section role="alert" data-streak-warning
+                 class="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div class="flex items-start gap-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><x-ui.icon name="flame" class="size-5" /></span>
+                <div class="min-w-0">
+                    <p class="font-semibold text-amber-900">Streak {{ $streak['current'] }} harimu hampir terputus</p>
+                    <p class="mt-0.5 text-sm text-amber-800">Belum ada aksi yang diterima hari ini. Selesaikan satu challenge sebelum pukul 24.00 WIB agar streak tetap berlanjut.</p>
+                </div>
+            </div>
+            <a href="{{ route('challenges.index') }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-400">
+                Pilih challenge <x-ui.icon name="arrow-right" class="size-4" />
+            </a>
+        </section>
+    @endif
+
+    {{-- Angka ringkas (PBI-29): poin, streak, peringkat, total estimasi emisi --}}
     <section aria-label="Ringkasan" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <x-ui.stat icon="award" label="Total poin" :value="number_format($points)" hint="Dari klaim yang disetujui" class="animate-fade-up [animation-delay:60ms]" />
-        <x-ui.stat icon="trophy" tone="amber" label="Peringkat" :value="$rank ? '#'.$rank : '–'"
-                   :hint="$participants ? 'dari '.$participants.' mahasiswa' : 'Belum ada peserta'" class="animate-fade-up [animation-delay:120ms]" />
-        {{-- PBI-26: streak berjalan dan terpanjang. Klaim kini langsung diterima (UC-06), jadi kartu "Menunggu" diganti. --}}
-        <x-ui.stat icon="flame" tone="sky" label="Streak" :value="$streak['current'].' hari'" :hint="'Terpanjang '.$streak['longest'].' hari'"
-                   dusk="dashboard-streak" class="animate-fade-up [animation-delay:180ms]" />
-        <x-ui.stat icon="circle-check" tone="violet" label="Disetujui" :value="$approved" hint="Aksi terverifikasi" class="animate-fade-up [animation-delay:240ms]" />
+        <x-ui.stat icon="award" label="Total poin" :value="number_format($points)"
+                   :hint="$pending > 0 ? $pending.' bukti menunggu ditinjau' : 'Dari klaim yang disetujui'" class="animate-fade-up [animation-delay:60ms]" />
+        <x-ui.stat icon="flame" tone="amber" label="Streak" :value="$streak['current'].' hari'" :hint="'Terpanjang '.$streak['longest'].' hari'"
+                   dusk="dashboard-streak" class="animate-fade-up [animation-delay:120ms]" />
+        <x-ui.stat icon="trophy" tone="sky" label="Peringkat" :value="$rank ? '#'.$rank : '–'"
+                   :hint="$participants ? 'dari '.$participants.' mahasiswa' : 'Belum ada peserta'" class="animate-fade-up [animation-delay:180ms]" />
+        <x-ui.stat icon="leaf" tone="violet" label="Estimasi CO₂e" :value="$co2e['value'].' '.$co2e['unit']"
+                   hint="Perkiraan yang dihindari, bukan hasil pengukuran" class="animate-fade-up [animation-delay:240ms]" />
     </section>
 
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 
-        {{-- Challenge pilihan (min-w-0: item grid tidak boleh melebar melewati layar HP) --}}
+        {{-- Challenge yang belum dikerjakan hari ini (PBI-30) --}}
         <section aria-labelledby="judul-pilihan" class="min-w-0">
             <div class="mb-4 flex items-end justify-between gap-4">
                 <div>
                     <p class="text-[0.7rem] font-bold tracking-[0.2em] text-eco-700">MULAI DARI SINI</p>
-                    <h2 id="judul-pilihan" class="mt-1 text-xl font-bold text-eco-900 tracking-tight">Challenge pilihan hari ini</h2>
+                    <h2 id="judul-pilihan" class="mt-1 text-xl font-bold text-eco-900 tracking-tight">Challenge hari ini</h2>
+                    @if ($todoCount > 0)
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $todoCount }} challenge belum kamu kerjakan hari ini</p>
+                    @endif
                 </div>
                 <a href="{{ route('challenges.index') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-eco-700 hover:text-eco-900">
                     Semua <x-ui.icon name="arrow-right" class="size-4" />
                 </a>
             </div>
 
-            @forelse ($featured as $challenge)
-                <a href="{{ route('challenges.show', $challenge) }}"
+            @forelse ($todo as $challenge)
+                <a href="{{ route('challenges.show', $challenge) }}" data-todo-challenge
                    class="group mb-3 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-eco-500">
                     <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-eco-100 text-eco-700 transition group-hover:bg-eco-800 group-hover:text-lime-eco">
                         <x-ui.icon name="leaf" class="size-6" />
@@ -72,11 +93,19 @@
                     <span class="shrink-0 rounded-full bg-lime-eco px-3 py-1 text-sm font-bold text-eco-900">+{{ $challenge->points }}</span>
                 </a>
             @empty
-                <div class="rounded-2xl border border-dashed border-eco-200 bg-white/60 p-8 text-center">
-                    <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-eco-100 text-eco-700"><x-ui.icon name="sparkles" class="size-6" /></span>
-                    <p class="mt-3 font-semibold text-eco-900">Belum ada challenge aktif</p>
-                    <p class="mt-1 text-sm text-slate-500">Challenge baru akan muncul di sini setelah ditambahkan admin.</p>
-                </div>
+                @if ($activeCount > 0)
+                    <div data-todo-selesai class="rounded-2xl border border-dashed border-eco-200 bg-white/60 p-8 text-center">
+                        <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-eco-100 text-eco-700"><x-ui.icon name="circle-check" class="size-6" /></span>
+                        <p class="mt-3 font-semibold text-eco-900">Challenge hari ini selesai</p>
+                        <p class="mt-1 text-sm text-slate-500">Semua challenge aktif sudah kamu kirimi bukti hari ini. Sampai jumpa besok!</p>
+                    </div>
+                @else
+                    <div class="rounded-2xl border border-dashed border-eco-200 bg-white/60 p-8 text-center">
+                        <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-eco-100 text-eco-700"><x-ui.icon name="sparkles" class="size-6" /></span>
+                        <p class="mt-3 font-semibold text-eco-900">Belum ada challenge aktif</p>
+                        <p class="mt-1 text-sm text-slate-500">Challenge baru akan muncul di sini setelah ditambahkan admin.</p>
+                    </div>
+                @endif
             @endforelse
         </section>
 

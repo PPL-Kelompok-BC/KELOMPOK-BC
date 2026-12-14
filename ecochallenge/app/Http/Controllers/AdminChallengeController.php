@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreChallengeRequest;
+use App\Http\Requests\UpdateChallengeRequest;
 use App\Models\Category;
 use App\Models\Challenge;
 use Illuminate\Http\RedirectResponse;
@@ -62,70 +64,9 @@ class AdminChallengeController extends Controller
     /**
      * PBI-09: Menyimpan challenge baru.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreChallengeRequest $request): RedirectResponse
     {
-        abort_unless(
-            auth()->user()?->role === 'admin',
-            403
-        );
-
-        $validated = $request->validate([
-            'category_id' => [
-                'required',
-                'integer',
-                'exists:categories,id,is_active,1',
-            ],
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'description' => [
-                'required',
-                'string',
-            ],
-            'difficulty' => [
-                'required',
-                'in:mudah,sedang',
-            ],
-            'points' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-            'proof_criteria' => [
-                'required',
-                'string',
-            ],
-            'estimated_co2e_gram' => [
-                'required',
-                'integer',
-                'min:0',
-            ],
-            'emission_source' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'is_active' => [
-                'sometimes',
-                'boolean',
-            ],
-        ], [
-            'category_id.required' => 'Kategori wajib dipilih.',
-            'category_id.exists' => 'Kategori tidak ditemukan atau tidak aktif.',
-            'title.required' => 'Judul challenge wajib diisi.',
-            'description.required' => 'Deskripsi challenge wajib diisi.',
-            'difficulty.required' => 'Tingkat kesulitan wajib dipilih.',
-            'difficulty.in' => 'Tingkat kesulitan harus mudah atau sedang.',
-            'points.required' => 'Poin wajib diisi.',
-            'points.min' => 'Poin harus lebih besar dari 0.',
-            'proof_criteria.required' => 'Kriteria bukti wajib diisi.',
-            'estimated_co2e_gram.required' => 'Estimasi emisi wajib diisi.',
-            'estimated_co2e_gram.integer' => 'Estimasi emisi harus berupa angka bulat.',
-            'estimated_co2e_gram.min' => 'Estimasi emisi tidak boleh negatif.',
-            'emission_source.required' => 'Sumber emisi wajib diisi.',
-        ]);
+        $validated = $request->validated();
 
         Challenge::create([
             ...$validated,
@@ -162,70 +103,10 @@ class AdminChallengeController extends Controller
     /**
      * PBI-10: Memvalidasi dan menyimpan perubahan challenge.
      */
-    public function update(Request $request, Challenge $challenge): RedirectResponse
+    public function update(UpdateChallengeRequest $request, Challenge $challenge): RedirectResponse
     {
-        abort_unless(
-            auth()->user()?->role === 'admin',
-            403
-        );
-
-        $validated = $request->validate([
-            'category_id' => [
-                'required',
-                'integer',
-                'exists:categories,id',
-            ],
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'description' => [
-                'required',
-                'string',
-            ],
-            'difficulty' => [
-                'required',
-                'in:mudah,sedang',
-            ],
-            'points' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-            'proof_criteria' => [
-                'required',
-                'string',
-            ],
-            'estimated_co2e_gram' => [
-                'required',
-                'integer',
-                'min:0',
-            ],
-            'emission_source' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-        ], [
-            'category_id.required' => 'Kategori wajib dipilih.',
-            'category_id.exists' => 'Kategori tidak ditemukan.',
-            'title.required' => 'Judul challenge wajib diisi.',
-            'description.required' => 'Deskripsi challenge wajib diisi.',
-            'difficulty.required' => 'Tingkat kesulitan wajib dipilih.',
-            'difficulty.in' => 'Tingkat kesulitan harus mudah atau sedang.',
-            'points.required' => 'Poin wajib diisi.',
-            'points.integer' => 'Poin harus berupa angka bulat.',
-            'points.min' => 'Poin harus lebih besar dari 0.',
-            'proof_criteria.required' => 'Kriteria bukti wajib diisi.',
-            'estimated_co2e_gram.required' => 'Estimasi emisi wajib diisi.',
-            'estimated_co2e_gram.integer' => 'Estimasi emisi harus berupa angka bulat.',
-            'estimated_co2e_gram.min' => 'Estimasi emisi tidak boleh negatif.',
-            'emission_source.required' => 'Sumber emisi wajib diisi.',
-        ]);
-
         // Poin klaim yang sudah tersimpan tidak ikut berubah.
-        $challenge->update($validated);
+        $challenge->update($request->validated());
 
         return redirect()
             ->route('admin.challenges.index')

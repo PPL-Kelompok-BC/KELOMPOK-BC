@@ -92,13 +92,13 @@ class Hafidz_PBI39_KelolaAkunPenggunaTest extends FiturTestCase
 
             $browser->waitForLocation('/admin')
                 ->visit('/admin/users')
-                ->waitForText('Raka Pengguna');
+                ->waitForText('raka.k');
 
             $browser->type('q', 'raka.k')
                 ->press('Cari')
                 ->waitForText('raka.k')
-                ->assertSee('Raka Pengguna')
-                ->assertDontSee('Dina Pengguna');
+                ->assertSee('raka.k')
+                ->assertDontSee('dina.n');
 
             $this->jeda($browser, 1200);
         });

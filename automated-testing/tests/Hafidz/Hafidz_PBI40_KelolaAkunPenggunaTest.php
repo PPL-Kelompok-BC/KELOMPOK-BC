@@ -31,7 +31,7 @@ class Hafidz_PBI40_KelolaAkunPenggunaTest extends FiturTestCase
 
             $browser->waitForLocation('/admin')
                 ->visit('/admin/users')
-                ->waitForText('Kelola akun')
+                ->waitForText('Kelola Akun Pengguna')
                 ->assertSee('budi.s')
                 ->assertSee('Nonaktifkan')
                 ->press('Nonaktifkan')
@@ -69,7 +69,7 @@ class Hafidz_PBI40_KelolaAkunPenggunaTest extends FiturTestCase
 
             $browser->waitForLocation('/admin')
                 ->visit('/admin/users')
-                ->waitForText('Kelola akun')
+                ->waitForText('Kelola Akun Pengguna')
                 ->assertSee('budi.s')
                 ->assertSee('Nonaktif')
                 ->press('Aktifkan')
@@ -103,7 +103,7 @@ class Hafidz_PBI40_KelolaAkunPenggunaTest extends FiturTestCase
 
             $browser->waitForLocation('/admin')
                 ->visit('/admin/users')
-                ->waitForText('Kelola akun')
+                ->waitForText('Kelola Akun Pengguna')
                 ->assertSee('admin.uji')
                 ->assertSee('Akun sendiri')
                 ->assertDontSee('Nonaktifkan');

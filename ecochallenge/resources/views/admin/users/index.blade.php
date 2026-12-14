@@ -18,7 +18,7 @@
                 </div>
 
                 <h1 class="text-xl font-bold text-[#143D29]">
-                    Kelola akun
+                    Kelola Akun Pengguna
                 </h1>
             </div>
 

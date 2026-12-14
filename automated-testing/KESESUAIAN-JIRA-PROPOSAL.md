@@ -31,6 +31,9 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-26 | TC-26-01 streak 3 → 4 saat klaim hari baru, tampil di Hasil Klaim dan dashboard; TC-26-02 klaim kedua di hari yang sama | `test_pbi26_tc01_tc02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
 | PBI-26 | TC-26-07 Scheduler: kemarin tanpa klaim → 0; TC-26-08 kemarin freeze → tetap | `test_pbi26_tc07_tc08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
 | PBI-26 | TC-26-03..06, TC-26-09..11, streak gagal disimpan → klaim dan poin batal | – | 🧪 `StreakTest` |
+| PBI-28 | TC-28-01 klaim kemarin dibatalkan → streak putus (dilihat di dashboard) | `test_pbi28_klaim_kemarin_dibatalkan_streak_putus` | ✅ (pembatalan lewat `ClaimService::cancel`, tombol admin menunggu PBI-38) |
+| PBI-28 | TC-28-02 klaim hari ini dibatalkan → streak dan poin kembali | `test_pbi28_klaim_hari_ini_dibatalkan_streak_dan_poin_kembali` | ✅ |
+| PBI-28 | TC-28-03..05 lewati freeze, longest terkoreksi, gagal → semua batal | – | 🧪 `StreakRecalculateTest` |
 
 ## Fakhrezi
 
@@ -51,7 +54,7 @@ Keterangan status: ✅ ada tesnya dan lulus · ⏭ dilewati karena temuan atau p
 | PBI-35 | TC-35-04 tamu → login; TC-35-05 belum ada artikel | `test_pbi35_tc04_*`, `test_pbi35_tc05_*` | ✅ |
 | PBI-35 | TC-35-02, 06, 07, 08 urutan, 404, tanpa ringkasan, draf | – | 🧪 `ArticleTest` |
 | PBI-32 | TC-32-01 daftar klaim terbaru di atas; TC-32-02 klaim dibatalkan dengan alasan | `test_pbi32_tc01_*`, `test_pbi32_tc02_*` | ✅ |
-| PBI-32 | TC-32-03 ringkasan sama dengan dashboard (poin dan streak; emisi dashboard menyusul PBI-29) | `test_pbi32_tc03_*` | ✅ |
+| PBI-32 | TC-32-03 ringkasan sama dengan dashboard (poin, streak, dan total emisi) | `test_pbi32_tc03_*` | ✅ |
 | PBI-32 | TC-32-04 tamu → login; TC-32-05 belum ada aktivitas; TC-32-06 klaim diterima tanpa alasan | `test_pbi32_tc04_*`, `test_pbi32_tc05_*`, `test_pbi32_tc06_*` | ✅ |
 | PBI-32 | TC-32-07 parameter URL; TC-32-08 total tanpa klaim dibatalkan | – | 🧪 `HistoryTest` |
 
