@@ -22,8 +22,9 @@ use Carbon\CarbonInterface;
  */
 class StreakService
 {
-        public const TIMEZONE = 'Asia/Jakarta';
+    public const TIMEZONE = 'Asia/Jakarta';
     public const WARNING_HOUR = 18;
+
     /**
      * PBI-28: hitung ulang streak satu mahasiswa dari seluruh klaim yang MASIH diterima,
      * dipanggil DI DALAM transaksi pembatalan klaim (ClaimService::cancel).
@@ -213,6 +214,7 @@ class StreakService
             ->whereDate('claim_date', $now->toDateString())
             ->exists();
     }
+
     /** Tanggal kalender di zona waktu aplikasi (Asia/Jakarta), tanpa jam. */
     private function day(CarbonInterface|string $date): CarbonImmutable
     {

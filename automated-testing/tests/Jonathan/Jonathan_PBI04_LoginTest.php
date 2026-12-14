@@ -6,7 +6,7 @@ use Tests\Browser\Fitur\FiturTestCase;
 
 use Laravel\Dusk\Browser;
 
-/** Jonathan – PBI-04: login, logout, pengalihan sesuai peran (termasuk dashboard admin), dan batas percobaan login. */
+/** Jonathan – PBI-04 (SCRUM-24): login, logout, pengalihan sesuai peran (termasuk dashboard admin), dan batas percobaan login. */
 class Jonathan_PBI04_LoginTest extends FiturTestCase
 {
     public function test_kata_sandi_salah_menampilkan_pesan_tanpa_membocorkan_penyebab(): void
@@ -119,6 +119,46 @@ class Jonathan_PBI04_LoginTest extends FiturTestCase
 
             $browser->clickLink('Kelola challenge')->waitForLocation('/admin/challenges')->assertSee('Kelola Challenge');
             $this->jeda($browser, 1000);
+        });
+    }
+
+    // ===== Kasus uji tambahan dari test case Jira =====
+
+    /** PBI-04 TC-07: email yang tidak terdaftar mendapat pesan generik yang sama. */
+    public function test_pbi04_tc07_email_tidak_terdaftar_mendapat_pesan_generik(): void
+    {
+        $this->browse(function (Browser $browser) {
+            $browser->visit('/login')->waitForText('Masuk.')
+                ->type('email', 'tidak.ada@student.telkomuniversity.ac.id')
+                ->type('password', 'apa-saja-12345');
+            $this->jeda($browser);
+            $browser->press('Masuk')->waitForText('Email atau kata sandi salah.')
+                ->assertPathIs('/login');
+            $this->jeda($browser, 1000);
+        });
+    }
+
+    /** PBI-04 TC-09: akun nonaktif ditolak dengan pesan yang menyebut akun dinonaktifkan. */
+    public function test_pbi04_tc09_akun_nonaktif_ditolak_dengan_pesan(): void
+    {
+        $user = $this->mahasiswa(['is_active' => false]);
+
+        $this->browse(function (Browser $browser) use ($user) {
+            $this->masuk($browser, $user);
+            // Pesan sesuai UC-02 alur 2c di proposal.
+            $browser->waitForText('dinonaktifkan')->assertSee('Akun Anda dinonaktifkan, hubungi admin')->assertPathIs('/login');
+            $this->jeda($browser, 1200);
+        });
+    }
+
+    /** PBI-04 TC-11: tamu yang membuka halaman terproteksi diarahkan ke login. */
+    public function test_pbi04_tc11_tamu_membuka_halaman_terproteksi_diarahkan_ke_login(): void
+    {
+        $this->browse(function (Browser $browser) {
+            foreach (['/dashboard', '/profil', '/leaderboard', '/claims', '/admin'] as $alamat) {
+                $browser->visit($alamat)->waitForText('Masuk.')->assertPathIs('/login');
+                $this->jeda($browser, 500);
+            }
         });
     }
 }
