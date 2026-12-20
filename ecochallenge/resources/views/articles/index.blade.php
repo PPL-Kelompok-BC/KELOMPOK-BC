@@ -50,5 +50,27 @@
                 </div>
             @endif
         </div>
+
+        {{-- Tamu hanya melihat artikel contoh --}}
+        @if ($hasMore)
+            <aside dusk="article-guest-cta" class="mt-6 flex flex-col items-start gap-4 rounded-3xl border border-eco-100 bg-eco-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-eco-900">Ini baru contoh artikelnya.</h2>
+                    <p class="mt-1 text-sm text-slate-600">Masuk untuk lihat lebih banyak artikel edukasi lingkungan.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('login') }}" dusk="article-guest-login"
+                       class="inline-flex items-center gap-2 rounded-full bg-eco-800 px-5 py-3 text-sm font-semibold text-white outline-none transition hover:bg-eco-700 focus-visible:ring-4 focus-visible:ring-eco-200">
+                        Masuk untuk lihat lebih banyak <x-ui.icon name="arrow-right" class="size-4" />
+                    </a>
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}"
+                           class="inline-flex items-center rounded-full border border-eco-200 px-5 py-3 text-sm font-semibold text-eco-800 outline-none transition hover:bg-white focus-visible:ring-4 focus-visible:ring-eco-200">
+                            Daftar
+                        </a>
+                    @endif
+                </div>
+            </aside>
+        @endif
     @endif
 @endsection

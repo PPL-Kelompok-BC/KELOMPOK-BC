@@ -10,6 +10,7 @@ use Tests\Browser\Fitur\FiturTestCase;
 /**
  * Fakhrezi – PBI-35: artikel edukasi (Jira SCRUM-44).
  * Tes browser untuk TC-35-01, TC-35-03, TC-35-04, dan TC-35-05.
+ * TC-35-04 diubah: tamu melihat 3 artikel contoh, selebihnya perlu login.
  */
 class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
 {
@@ -82,17 +83,55 @@ class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
         });
     }
 
-    public function test_pbi35_tc04_tamu_diarahkan_ke_login(): void
+    /** Dua artikel Jira ditambah dua artikel lama, jadi total empat artikel terbit. */
+    private function empatArtikel(User $admin): void
     {
-        $this->duaArtikel($this->admin());
+        $this->duaArtikel($admin);
+
+        foreach ([['Artikel Satu', 'artikel-satu', '2026-11-10'], ['Artikel Dua', 'artikel-dua', '2026-11-12']] as [$judul, $slug, $tanggal]) {
+            Article::factory()->create([
+                'author_id' => $admin->id,
+                'title' => $judul,
+                'slug' => $slug,
+                'excerpt' => 'Ringkasan '.$judul.'.',
+                'content' => 'Isi lengkap '.$judul.'.',
+                'published_at' => $tanggal.' 09:00:00',
+            ]);
+        }
+    }
+
+    public function test_pbi35_tc04_tamu_melihat_tiga_artikel_contoh_dan_ajakan_masuk(): void
+    {
+        $this->empatArtikel($this->admin());
 
         $this->browse(function (Browser $browser) {
-            foreach (['/artikel', '/artikel/'.self::SLUG_1] as $url) {
-                $browser->visit($url)->waitForLocation('/login')
-                    ->assertDontSee('Mulailah dari menghemat listrik.')
-                    ->assertDontSee(self::JUDUL_1);
-                $this->jeda($browser);
-            }
+            // Tiga terbaru: Hemat Listrik (22 Nov), Mulai Hidup (20 Nov), Artikel Dua (12 Nov). Artikel Satu tidak tampil.
+            $browser->visit('/artikel')->waitFor('@article-guest-cta')
+                ->assertSee(self::JUDUL_2)
+                ->assertSee(self::JUDUL_1)
+                ->assertSee('Artikel Dua')
+                ->assertDontSee('Artikel Satu')
+                ->assertSeeIn('@article-guest-cta', 'Masuk untuk lihat lebih banyak');
+            $this->jeda($browser, 1500);
+
+            // Bukti tampilan untuk laporan.
+            $browser->screenshot('pbi35-tamu-artikel-contoh');
+
+            // Artikel contoh bisa dibaca tamu.
+            $browser->click('@article-link-'.self::SLUG_1)
+                ->waitForLocation('/artikel/'.self::SLUG_1)
+                ->assertSeeIn('@article-content', 'Mulailah dari menghemat listrik.');
+            $this->jeda($browser);
+
+            // Artikel di luar contoh diarahkan ke halaman login.
+            $browser->visit('/artikel/artikel-satu')->waitForLocation('/login')
+                ->assertDontSee('Isi lengkap Artikel Satu.');
+            $this->jeda($browser);
+
+            // Ajakan masuk membawa tamu ke halaman login.
+            $browser->visit('/artikel')->waitFor('@article-guest-login')
+                ->click('@article-guest-login')->waitForLocation('/login');
+            $this->jeda($browser);
         });
     }
 
