@@ -8,7 +8,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/** PBI-35: artikel edukasi (TC-35-01 s.d. TC-35-08, Jira SCRUM-44). */
+/**
+ * PBI-35: artikel edukasi (TC-35-01 s.d. TC-35-08, Jira SCRUM-44).
+ * TC-35-04 diubah: tamu melihat 3 artikel contoh, selebihnya perlu login.
+ */
 class ArticleTest extends TestCase
 {
     use RefreshDatabase;
@@ -100,16 +103,84 @@ class ArticleTest extends TestCase
             ->assertSee(route('articles.index'), false);
     }
 
-    public function test_tc35_04_tamu_diarahkan_ke_login(): void
+    /** Empat artikel terbit; tanggal terbit makin baru dari Satu ke Empat. */
+    private function empatArtikel(): void
+    {
+        foreach ([
+            ['Artikel Satu', 'artikel-satu', '2026-11-10'],
+            ['Artikel Dua', 'artikel-dua', '2026-11-12'],
+            ['Artikel Tiga', 'artikel-tiga', '2026-11-14'],
+            ['Artikel Empat', 'artikel-empat', '2026-11-16'],
+        ] as [$judul, $slug, $tanggal]) {
+            $this->artikel($judul, $slug, [
+                'excerpt' => 'Ringkasan '.$judul.'.',
+                'content' => 'Isi lengkap '.$judul.'.',
+                'published_at' => $tanggal.' 09:00:00',
+            ]);
+        }
+    }
+
+    public function test_tc35_04_tamu_melihat_tiga_artikel_contoh_dan_ajakan_masuk(): void
+    {
+        $this->empatArtikel();
+
+        $this->get('/artikel')
+            ->assertOk()
+            ->assertSeeInOrder(['Artikel Empat', 'Artikel Tiga', 'Artikel Dua'])
+            ->assertDontSee('Artikel Satu')
+            ->assertSee('Masuk untuk lihat lebih banyak')
+            ->assertSee(route('login'), false);
+    }
+
+    public function test_tc35_04_tamu_bisa_membaca_artikel_contoh(): void
+    {
+        $this->empatArtikel();
+
+        $this->get('/artikel/artikel-dua')
+            ->assertOk()
+            ->assertSee('Artikel Dua')
+            ->assertSee('Isi lengkap Artikel Dua.');
+    }
+
+    public function test_tc35_04_tamu_membuka_artikel_di_luar_contoh_diarahkan_ke_login(): void
+    {
+        $this->empatArtikel();
+
+        $this->get('/artikel/artikel-satu')
+            ->assertRedirect(route('login'))
+            ->assertDontSee('Isi lengkap Artikel Satu.');
+    }
+
+    public function test_tc35_04_tamu_melihat_semua_bila_artikel_tidak_lebih_dari_tiga(): void
     {
         $this->artikel1();
+        $this->artikel2();
 
-        foreach (['/artikel', '/artikel/mulai-hidup-ramah-lingkungan'] as $url) {
-            $this->get($url)
-                ->assertStatus(302)
-                ->assertRedirect(route('login'))
-                ->assertDontSee('Mulailah dari menghemat listrik.');
-        }
+        $this->get('/artikel')
+            ->assertOk()
+            ->assertSee(self::JUDUL_1)
+            ->assertSee(self::JUDUL_2)
+            ->assertDontSee('Masuk untuk lihat lebih banyak');
+    }
+
+    public function test_tc35_04_tamu_tidak_bisa_membuka_artikel_draf(): void
+    {
+        $this->artikelDraf();
+
+        $this->get('/artikel/draf-daur-ulang')->assertNotFound();
+    }
+
+    public function test_tc35_04_mahasiswa_login_melihat_semua_artikel_tanpa_ajakan_masuk(): void
+    {
+        $this->empatArtikel();
+
+        $this->actingAs($this->mahasiswa)->get('/artikel')
+            ->assertOk()
+            ->assertSee('Artikel Satu')
+            ->assertSee('Artikel Empat')
+            ->assertDontSee('Masuk untuk lihat lebih banyak');
+
+        $this->get('/artikel/artikel-satu')->assertOk()->assertSee('Isi lengkap Artikel Satu.');
     }
 
     public function test_tc35_05_belum_ada_artikel_menampilkan_pesan_kosong(): void
