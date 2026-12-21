@@ -45,6 +45,19 @@ class Article extends Model
             ->where('published_at', '<=', now());
     }
 
+    /** Alamat (slug) unik dari judul. Bila sudah dipakai, diberi akhiran -2, -3, dan seterusnya. */
+    public static function uniqueSlug(string $title): string
+    {
+        $dasar = Str::slug(Str::limit($title, 200, '')) ?: 'artikel';
+        $slug = $dasar;
+
+        for ($urut = 2; static::where('slug', $slug)->exists(); $urut++) {
+            $slug = $dasar.'-'.$urut;
+        }
+
+        return $slug;
+    }
+
     /** Ringkasan di daftar. Bila kosong, dipakai potongan awal isi. */
     public function summary(): string
     {
