@@ -34,7 +34,7 @@ Tes berawalan `test_tambahan_` mengecek hal di luar test case Jira (validasi tam
 | PBI-26 (SCRUM-35) | TC-26-01 streak 3 → 4, TC-26-02 klaim kedua di hari sama tetap | `test_tc26_01_tc26_02_streak_bertambah_saat_klaim_diterima_di_hari_baru` | ✅ |
 | PBI-26 | TC-26-07 Scheduler reset → 0, TC-26-08 kemarin freeze → tetap | `test_tc26_07_tc26_08_scheduler_mengatur_ulang_streak_kecuali_tanggal_freeze` | ✅ |
 | PBI-26 | TC-26-03..06, TC-26-09..11 | – | 🧪 PHPUnit `StreakTest` |
-| PBI-28 (SCRUM-37) | TC-28-01 batalkan satu-satunya klaim kemarin → streak 0, longest 1 | `test_tc28_01_batalkan_satu_satunya_klaim_kemarin_streak_putus` | ✅ (pembatalan lewat `ClaimService::cancel`, tombol admin = PBI-38) |
+| PBI-28 (SCRUM-37), di berkas PBI26 | TC-28-01 batalkan satu-satunya klaim kemarin → streak 0, longest 1 | `test_tc28_01_batalkan_satu_satunya_klaim_kemarin_streak_putus` | ✅ (pembatalan lewat `ClaimService::cancel`, tombol admin = PBI-38) |
 | PBI-28 | TC-28-02 batalkan satu dari dua klaim di hari yang sama → streak tetap | `test_tc28_02_batalkan_satu_dari_dua_klaim_di_hari_yang_sama_streak_tetap` | ✅ |
 | PBI-28 | TC-28-03 hitung ulang melewati tanggal freeze | `test_tc28_03_hitung_ulang_melewati_tanggal_freeze` | ✅ |
 | PBI-28 | TC-28-04 longest terkoreksi, TC-28-05 gagal → semua batal | – | 🧪 PHPUnit `StreakRecalculateTest` |

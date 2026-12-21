@@ -33,8 +33,7 @@ KELOMPOK-BC/
 | | `Jonathan_PBI04_LoginTest.php` | Login, logout, peran, 403, akun nonaktif, batas 5 percobaan, dashboard admin, Jira TC-07, TC-09, TC-11 | 04 (SCRUM-24) |
 | | `Jonathan_PBI19_PoinOtomatisTest.php` | Poin bertambah otomatis saat klaim diterima | 19 (SCRUM-31) |
 | | `Jonathan_PBI20_LeaderboardTest.php` | Leaderboard, penanda posisi, 50 besar, cache 2 detik (gabungan PBI-21, 22) | 20 (SCRUM-32) |
-| | `Jonathan_PBI26_StreakHarianTest.php` | Streak bertambah saat klaim diterima, Scheduler reset, tanggal freeze | 26 (SCRUM-35) |
-| | `Jonathan_PBI28_HitungUlangStreakTest.php` | Streak dan poin dihitung ulang saat klaim dibatalkan | 28 (SCRUM-37) |
+| | `Jonathan_PBI26_StreakHarianTest.php` | Streak bertambah saat klaim diterima, Scheduler reset, tanggal freeze (PBI-26); streak dan poin dihitung ulang saat klaim dibatalkan (PBI-28) | 26 (SCRUM-35), 28 (SCRUM-37) |
 | **Fakhrezi** | `Fakhrezi_PBI23_PBI25_ProfilTest.php` | Lihat profil, ubah nama/username, foto profil | 23–25 |
 | **Najmi** | `Najmi_PBI12_PBI14_KatalogChallengeTest.php` | Daftar challenge aktif, filter kategori, detail challenge | 12–14 |
 | | `Najmi_Layout_DashboardNavigasiTest.php` | Layout dasar, navbar, dashboard mahasiswa, menu HP | SCRUM-13 |
@@ -180,7 +179,6 @@ php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI04_LoginTest.ph
 php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI19_PoinOtomatisTest.php
 php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI20_LeaderboardTest.php
 php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI26_StreakHarianTest.php
-php artisan dusk ../automated-testing/tests/Jonathan/Jonathan_PBI28_HitungUlangStreakTest.php
 php artisan dusk ../automated-testing/tests/Fakhrezi/Fakhrezi_PBI23_PBI25_ProfilTest.php
 php artisan dusk ../automated-testing/tests/Najmi/Najmi_PBI12_PBI14_KatalogChallengeTest.php
 php artisan dusk ../automated-testing/tests/Najmi/Najmi_Layout_DashboardNavigasiTest.php
