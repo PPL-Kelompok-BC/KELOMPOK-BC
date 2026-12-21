@@ -36,23 +36,13 @@ class ClaimService
             $claim = Claim::create([
                 'user_id' => $user->getKey(),
                 'challenge_id' => $challenge->getKey(),
-                'proof_path' => $photo['path'],
-                'photo_hash' => $photo['hash'],
-                'photo_taken_at' => $photo['taken_at'],
-                // UC-06 alur 5b: foto tanpa EXIF tetap diterima, tetapi diberi tanda prioritas tinjau.
-                'needs_review' => $photo['taken_at'] === null,
                 'claim_date' => today()->toDateString(),
-                'status' => Claim::STATUS_APPROVED,
-                'points_awarded' => $challenge->points,
-                'co2e_awarded_gram' => $challenge->estimated_co2e_gram,
                 'note' => $note,
+                ...$this->photoFields($photo),
+                ...$this->acceptedFields($challenge),
             ]);
 
-            // Penambahan atomik di basis data, bukan baca-tambah-tulis di PHP.
-            User::query()->whereKey($user->getKey())->increment('total_points', $challenge->points);
-
-            // PBI-26 (UC-06 include "perbarui streak"): masih di transaksi yang sama dengan poin.
-            $this->streaks->recordActiveDay($user->getKey(), $claim->claim_date);
+            $this->awardPoints($claim);
 
             return $claim;
         });
@@ -74,30 +64,22 @@ class ClaimService
     public function resubmit(Claim $claim, array $photo, ?string $note = null): Claim
     {
         $accepted = DB::transaction(function () use ($claim, $photo, $note) {
-            $locked = Claim::query()->with('challenge')->whereKey($claim->getKey())->lockForUpdate()->firstOrFail();
+            $locked = $this->lockClaim($claim);
 
             if ($locked->status !== Claim::STATUS_REJECTED) {
                 throw new ClaimAlreadyReviewedException('Hanya bukti yang ditolak yang bisa dikirim ulang.');
             }
 
-            $challenge = $locked->challenge;
-
             $locked->update([
-                'proof_path' => $photo['path'],
-                'photo_hash' => $photo['hash'],
-                'photo_taken_at' => $photo['taken_at'],
-                'needs_review' => $photo['taken_at'] === null,
-                'status' => Claim::STATUS_APPROVED,
-                'points_awarded' => $challenge->points,
-                'co2e_awarded_gram' => $challenge->estimated_co2e_gram,
                 'cancel_reason' => null,
                 'reviewed_at' => null,
                 'reviewed_by' => null,
                 'note' => $note,
+                ...$this->photoFields($photo),
+                ...$this->acceptedFields($locked->challenge),
             ]);
 
-            User::query()->whereKey($locked->user_id)->increment('total_points', $challenge->points);
-            $this->streaks->recordActiveDay($locked->user_id, $locked->claim_date);
+            $this->awardPoints($locked);
 
             return $locked;
         });
@@ -107,18 +89,6 @@ class ClaimService
         return $accepted;
     }
 
-    /**
-     * Setujui klaim yang masih menunggu dan tambahkan poin challenge ke total poin
-     * mahasiswa dalam SATU transaksi dengan penyimpanan klaim.
-     *
-     * - Bila penyimpanan klaim gagal, transaksi dibatalkan sehingga total poin tidak berubah.
-     * - Klaim yang sudah direview tidak bisa disetujui lagi, jadi poin tidak pernah ganda.
-     * - Poin yang diberikan dicatat di claims.points_awarded agar bisa dikoreksi bila
-     *   klaim dibatalkan kemudian (PBI-29).
-     * - Setelah transaksi berhasil, cache leaderboard disegarkan (PBI-22).
-     *
-     * @throws ClaimAlreadyReviewedException bila klaim bukan berstatus pending
-     */
     /**
      * UC-13 extend "batalkan klaim": admin membatalkan klaim yang sudah diterima beserta alasan.
      * Dalam SATU transaksi status klaim menjadi dibatalkan (klaim tidak dihapus), total poin
@@ -168,35 +138,36 @@ class ClaimService
         return $cancelled;
     }
 
+    /**
+     * Setujui klaim yang masih menunggu dan tambahkan poin challenge ke total poin
+     * mahasiswa dalam SATU transaksi dengan penyimpanan klaim.
+     *
+     * - Bila penyimpanan klaim gagal, transaksi dibatalkan sehingga total poin tidak berubah.
+     * - Klaim yang sudah direview tidak bisa disetujui lagi, jadi poin tidak pernah ganda.
+     * - Poin yang diberikan dicatat di claims.points_awarded agar bisa dikoreksi bila
+     *   klaim dibatalkan kemudian (PBI-29).
+     * - Setelah transaksi berhasil, cache leaderboard disegarkan (PBI-22).
+     *
+     * @throws ClaimAlreadyReviewedException bila klaim bukan berstatus pending
+     */
     public function approve(Claim $claim, ?User $reviewer = null): Claim
     {
         $approved = DB::transaction(function () use ($claim, $reviewer) {
-            // Kunci baris klaim supaya dua persetujuan bersamaan tidak sama-sama lolos.
-            $locked = Claim::query()
-                ->with('challenge')
-                ->whereKey($claim->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
+            $locked = $this->lockClaim($claim);
 
             if ($locked->status !== Claim::STATUS_PENDING) {
                 throw new ClaimAlreadyReviewedException('Klaim ini sudah direview.');
             }
 
-            $challenge = $locked->challenge;
-
             $locked->update([
-                'status' => Claim::STATUS_APPROVED,
-                'points_awarded' => $challenge->points,
-                'co2e_awarded_gram' => $challenge->estimated_co2e_gram,
                 'cancel_reason' => null,
                 'needs_review' => false,
                 'reviewed_by' => $reviewer?->getKey(),
                 'reviewed_at' => now(),
+                ...$this->acceptedFields($locked->challenge),
             ]);
 
-            // Penambahan atomik di basis data, bukan baca-tambah-tulis di PHP.
-            User::query()->whereKey($locked->user_id)->increment('total_points', $challenge->points);
-            $this->streaks->recordActiveDay($locked->user_id, $locked->claim_date);
+            $this->awardPoints($locked);
 
             return $locked;
         });
@@ -205,5 +176,48 @@ class ClaimService
         $this->leaderboard->refresh();
 
         return $approved;
+    }
+
+    /** Ambil klaim beserta challenge-nya dan kunci barisnya agar dua proses bersamaan tidak sama-sama lolos. */
+    private function lockClaim(Claim $claim): Claim
+    {
+        return Claim::query()->with('challenge')->whereKey($claim->getKey())->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * Kolom foto bukti dari hasil ClaimPhotoService::store.
+     * UC-06 alur 5b: foto tanpa EXIF tetap diterima, tetapi diberi tanda prioritas tinjau.
+     *
+     * @param  array{path:string, hash:string, taken_at:mixed}  $photo
+     */
+    private function photoFields(array $photo): array
+    {
+        return [
+            'proof_path' => $photo['path'],
+            'photo_hash' => $photo['hash'],
+            'photo_taken_at' => $photo['taken_at'],
+            'needs_review' => $photo['taken_at'] === null,
+        ];
+    }
+
+    /** Kolom klaim yang diterima: status, poin, dan estimasi emisi sesuai challenge-nya. */
+    private function acceptedFields(Challenge $challenge): array
+    {
+        return [
+            'status' => Claim::STATUS_APPROVED,
+            'points_awarded' => $challenge->points,
+            'co2e_awarded_gram' => $challenge->estimated_co2e_gram,
+        ];
+    }
+
+    /**
+     * Tambah poin klaim ke total poin mahasiswa lalu perbarui streak (PBI-26).
+     * Dipanggil di dalam transaksi yang sama dengan penyimpanan klaim.
+     */
+    private function awardPoints(Claim $claim): void
+    {
+        // Penambahan atomik di basis data, bukan baca-tambah-tulis di PHP.
+        User::query()->whereKey($claim->user_id)->increment('total_points', $claim->points_awarded);
+        $this->streaks->recordActiveDay($claim->user_id, $claim->claim_date);
     }
 }

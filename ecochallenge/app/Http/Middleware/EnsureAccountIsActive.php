@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountIsActive
@@ -16,14 +16,9 @@ class EnsureAccountIsActive
         // Ambil ulang data akun langsung dari database.
         $freshUser = $user?->fresh();
 
-        // Jika akun sudah nonaktif, akhiri sesi pengguna.
+        // Jika akun sudah nonaktif, akhiri sesi pengguna memakai alur logout yang sama (PBI-04).
         if ($user && (! $freshUser || ! $freshUser->is_active)) {
-            Auth::guard('web')->logout();
-
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('login')
+            return app(AuthenticatedSessionController::class)->destroy($request)
                 ->withErrors([
                     'email' => 'Akun Anda dinonaktifkan, hubungi admin',
                 ]);
