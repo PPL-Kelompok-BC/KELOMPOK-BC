@@ -10,7 +10,7 @@ use Tests\Browser\Fitur\FiturTestCase;
 
 /**
  * Fakhrezi – PBI-32 s.d. PBI-34: riwayat aktivitas (Jira SCRUM-41).
- * Tes browser untuk TC-32-01 s.d. TC-32-06. TC-32-07 dan TC-32-08 ada di HistoryTest (PHPUnit).
+ * Tes browser untuk TC-32-01 s.d. TC-32-06. TC-32-07 dan TC-32-08 ada di Fakhrezi_PBI32_RiwayatPelengkapTest.
  */
 class Fakhrezi_PBI32_RiwayatTest extends FiturTestCase
 {
