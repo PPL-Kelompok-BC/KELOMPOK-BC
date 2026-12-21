@@ -90,7 +90,7 @@
                     Rekap Klaim dan Estimasi Emisi per Kategori
                 </h2>
                 <p class="mt-1 text-sm text-slate-500">
-                    Periode aktif: <span class="font-semibold text-eco-800">{{ $periodLabel }}</span>
+                    Filterisasi per tanggal: <span class="font-semibold text-eco-800">{{ $periodLabel }}</span>
                     &middot; Total emisi terhindar: <span class="font-semibold text-eco-700">{{ $periodCo2e['value'] }} {{ $periodCo2e['unit'] }} CO<sub>2</sub>e</span>
                 </p>
             </div>
@@ -109,6 +109,7 @@
         </div>
 
         <form method="GET" action="{{ route('admin.dashboard') }}" class="mt-6 rounded-2xl bg-slate-50/80 p-4 ring-1 ring-slate-200/70">
+            <p class="mb-3 text-xs font-bold tracking-wider text-eco-700">Filterisasi per Tanggal</p>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
                 <div>
                     <label for="start_date" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
