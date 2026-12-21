@@ -10,6 +10,7 @@
         ['label' => 'Kelola challenge', 'desc' => 'Lihat, filter, dan atur status challenge.', 'icon' => 'list-checks', 'route' => 'admin.challenges.index'],
         ['label' => 'Tambah challenge', 'desc' => 'Buat challenge baru lengkap dengan kriteria bukti.', 'icon' => 'plus', 'route' => 'admin.challenges.create'],
         ['label' => 'Tinjau klaim', 'desc' => 'Setujui atau batalkan bukti dari mahasiswa.', 'icon' => 'badge-check', 'route' => 'admin.claims.index'],
+        ['label' => 'Kelola artikel', 'desc' => 'Tambah, ubah, hapus, dan terbitkan artikel edukasi.', 'icon' => 'globe', 'route' => 'admin.articles.index'],
         ['label' => 'Tanggal freeze', 'desc' => 'Atur tanggal gangguan sistem untuk menjaga streak.', 'icon' => 'shield-check', 'route' => 'admin.streak-freezes.index'],
         ['label' => 'Leaderboard', 'desc' => 'Pantau peringkat mahasiswa menurut poin.', 'icon' => 'trophy', 'route' => 'leaderboard.index'],
     ])->filter(fn ($t) => Route::has($t['route']));
