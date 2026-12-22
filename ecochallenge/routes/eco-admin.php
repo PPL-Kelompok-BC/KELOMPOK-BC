@@ -61,8 +61,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/admin/streak-freezes', [StreakFreezeController::class, 'store'])
         ->name('admin.streak-freezes.store');
 
-    Route::delete('/admin/streak-freezes/{streakFreeze}', [StreakFreezeController::class, 'destroy'])
-        ->name('admin.streak-freezes.destroy');
+    Route::patch('/admin/streak-freezes/{streakFreeze}/resolve', [StreakFreezeController::class, 'resolve'])
+        ->name('admin.streak-freezes.resolve');
 });
 
 // PBI-44: Mengunduh laporan rekap dashboard admin dalam format PDF per periode.

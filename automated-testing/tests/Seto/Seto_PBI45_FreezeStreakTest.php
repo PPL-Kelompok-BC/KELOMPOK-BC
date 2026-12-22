@@ -6,7 +6,7 @@ use App\Models\StreakFreeze;
 use Laravel\Dusk\Browser;
 use Tests\Browser\Fitur\FiturTestCase;
 
-/** Seto - PBI-45: kelola tanggal freeze streak oleh admin (TC-45-01 s.d. TC-45-07). */
+/** Seto - PBI-45: kelola tanggal freeze streak dan status riwayat oleh admin (TC-45-01 s.d. TC-45-07). */
 class Seto_PBI45_FreezeStreakTest extends FiturTestCase
 {
     private function setDateInput(Browser $browser, string $inputId, string $isoDate): void
@@ -20,7 +20,7 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
         );
     }
 
-    /** TC-45-01 Normal: menampilkan daftar tanggal freeze terurut dari terbaru beserta alasan dan admin pencatat. */
+    /** TC-45-01 Normal: menampilkan daftar tanggal freeze terurut dari terbaru beserta alasan, admin pencatat, dan status. */
     public function test_tc45_01_admin_melihat_daftar_tanggal_freeze_terurut_terbaru(): void
     {
         $admin = $this->admin();
@@ -49,7 +49,8 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
                 ->assertSee('Maintenance server utama')
                 ->assertSee('2026-12-18')
                 ->assertSee('Gangguan jaringan kampus')
-                ->assertSee('Admin EcoChallenge');
+                ->assertSee('Admin EcoChallenge')
+                ->assertSee('Aktif');
 
             $baris = $browser->script('return [...document.querySelectorAll("tbody tr")].map(r => r.innerText.replace(/\s+/g, " ").trim());');
             $this->assertStringContainsString('2026-12-21', $baris[0][0]);
@@ -58,7 +59,7 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
         });
     }
 
-    /** TC-45-02 Normal: admin menambahkan tanggal freeze baru dengan alasan valid. */
+    /** TC-45-02 Normal: admin menambahkan tanggal freeze baru dengan alasan valid dan berstatus aktif. */
     public function test_tc45_02_admin_menambahkan_tanggal_freeze_baru(): void
     {
         $admin = $this->admin();
@@ -78,7 +79,8 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
                 ->waitForText('Tanggal freeze streak berhasil ditambahkan.', 15)
                 ->assertSee('2026-12-22')
                 ->assertSee('Perbaikan database malam hari')
-                ->assertSee('Admin EcoChallenge');
+                ->assertSee('Admin EcoChallenge')
+                ->assertSee('Aktif');
             $this->jeda($browser, 1200);
         });
 
@@ -87,12 +89,13 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
             StreakFreeze::whereDate('freeze_date', '2026-12-22')
                 ->where('reason', 'Perbaikan database malam hari')
                 ->where('marked_by', $admin->id)
+                ->where('status', StreakFreeze::STATUS_ACTIVE)
                 ->count()
         );
     }
 
-    /** TC-45-03 Normal: admin menghapus entri tanggal freeze. */
-    public function test_tc45_03_admin_menghapus_entri_tanggal_freeze(): void
+    /** TC-45-03 Normal: admin menandai entri tanggal freeze sebagai terselesaikan tanpa menghapus riwayat. */
+    public function test_tc45_03_admin_menandai_tanggal_freeze_terselesaikan(): void
     {
         $admin = $this->admin();
 
@@ -100,22 +103,32 @@ class Seto_PBI45_FreezeStreakTest extends FiturTestCase
             'freeze_date' => '2026-12-19',
             'reason' => 'Pemeliharaan server terjadwal',
             'marked_by' => $admin->id,
+            'status' => StreakFreeze::STATUS_ACTIVE,
         ]);
 
         $this->browse(function (Browser $browser) use ($admin) {
             $this->masuk($browser, $admin)
                 ->waitForLocation('/admin', 15)
                 ->visit('/admin/streak-freezes')
-                ->waitForText('Pemeliharaan server terjadwal', 15);
+                ->waitForText('Pemeliharaan server terjadwal', 15)
+                ->assertSee('Aktif')
+                ->assertSee('Tandai Selesai')
+                ->assertDontSee('Hapus');
             $this->jeda($browser, 600);
 
-            $browser->press('Hapus')->acceptDialog();
-            $browser->waitForText('Tanggal freeze streak berhasil dihapus.', 15)
-                ->assertDontSee('Pemeliharaan server terjadwal');
+            $browser->press('Tandai Selesai')->acceptDialog();
+            $browser->waitForText('Status freeze streak berhasil diperbarui menjadi terselesaikan.', 15)
+                ->assertSee('Pemeliharaan server terjadwal')
+                ->assertSee('Terselesaikan')
+                ->assertDontSee('Tandai Selesai');
             $this->jeda($browser, 1200);
         });
 
-        $this->assertSame(0, StreakFreeze::whereDate('freeze_date', '2026-12-19')->count());
+        $freeze = StreakFreeze::whereDate('freeze_date', '2026-12-19')->first();
+        $this->assertNotNull($freeze);
+        $this->assertSame(StreakFreeze::STATUS_RESOLVED, $freeze->status);
+        $this->assertNotNull($freeze->resolved_at);
+        $this->assertSame($admin->id, $freeze->resolved_by);
     }
 
     /** TC-45-04 Eksepsi: tamu yang belum login diarahkan ke halaman /login. */
