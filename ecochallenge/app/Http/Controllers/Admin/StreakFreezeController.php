@@ -20,7 +20,7 @@ class StreakFreezeController extends Controller
     {
         $this->ensureAdmin();
 
-        $streakFreezes = StreakFreeze::with('marker')
+        $streakFreezes = StreakFreeze::with(['marker', 'resolver'])
             ->orderByDesc('freeze_date')
             ->get();
 
@@ -45,6 +45,7 @@ class StreakFreezeController extends Controller
             'freeze_date' => $validated['freeze_date'],
             'reason' => $validated['reason'],
             'marked_by' => Auth::id(),
+            'status' => StreakFreeze::STATUS_ACTIVE,
         ]);
 
         return redirect()
@@ -52,14 +53,24 @@ class StreakFreezeController extends Controller
             ->with('success', 'Tanggal freeze streak berhasil ditambahkan.');
     }
 
-    public function destroy(StreakFreeze $streakFreeze): RedirectResponse
+    public function resolve(StreakFreeze $streakFreeze): RedirectResponse
     {
         $this->ensureAdmin();
 
-        $streakFreeze->delete();
+        if ($streakFreeze->isResolved()) {
+            return redirect()
+                ->route('admin.streak-freezes.index')
+                ->with('success', 'Tanggal freeze streak sudah berstatus terselesaikan.');
+        }
+
+        $streakFreeze->update([
+            'status' => StreakFreeze::STATUS_RESOLVED,
+            'resolved_at' => now(),
+            'resolved_by' => Auth::id(),
+        ]);
 
         return redirect()
             ->route('admin.streak-freezes.index')
-            ->with('success', 'Tanggal freeze streak berhasil dihapus.');
+            ->with('success', 'Status freeze streak berhasil diperbarui menjadi terselesaikan.');
     }
 }

@@ -34,7 +34,7 @@
                 Tandai Tanggal Gangguan Sistem
             </h2>
             <p class="mt-1 text-sm text-slate-500">
-                Setiap tanggal hanya dapat ditandai satu kali dan disimpan dalam zona waktu Asia/Jakarta (WIB).
+                Setiap tanggal hanya dapat ditandai satu kali dan disimpan permanen sebagai riwayat audit dalam zona waktu Asia/Jakarta (WIB).
             </p>
         </div>
 
@@ -103,7 +103,9 @@
             <h2 id="judul-daftar-freeze" class="mt-1 text-xl font-bold tracking-tight text-eco-900">
                 Riwayat Tanggal Gangguan Sistem
             </h2>
-            <p class="mt-1 text-sm text-slate-500">Diurutkan dari tanggal gangguan terbaru.</p>
+            <p class="mt-1 text-sm text-slate-500">
+                Diurutkan dari tanggal gangguan terbaru. Data riwayat disimpan permanen dan berubah menjadi terselesaikan setelah gangguan berakhir.
+            </p>
         </div>
 
         @if ($streakFreezes->isEmpty())
@@ -120,6 +122,7 @@
                             <th scope="col" class="px-4 py-3.5">Tanggal Freeze</th>
                             <th scope="col" class="px-4 py-3.5">Alasan Gangguan</th>
                             <th scope="col" class="px-4 py-3.5">Ditandai Oleh</th>
+                            <th scope="col" class="px-4 py-3.5">Status</th>
                             <th scope="col" class="px-4 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -134,20 +137,45 @@
                                 <td class="whitespace-nowrap px-4 py-3.5 text-slate-600">
                                     {{ $freeze->marker?->name ?? 'Admin' }}
                                 </td>
+                                <td class="whitespace-nowrap px-4 py-3.5">
+                                    @if ($freeze->isResolved())
+                                        <span class="inline-flex items-center rounded-full border border-eco-200 bg-eco-50 px-3 py-1.5 text-xs font-semibold text-eco-800" style="padding:0.25rem 0.75rem;">
+                                            Terselesaikan
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold" style="padding:0.25rem 0.75rem;background-color:#fef3c7;border-color:#fde68a;color:#92400e;">
+                                            Aktif
+                                        </span>
+                                    @endif
+                                </td>
                                 <td class="whitespace-nowrap px-4 py-3.5 text-right">
-                                    <form method="POST"
-                                          action="{{ route('admin.streak-freezes.destroy', $freeze) }}"
-                                          class="inline"
-                                          onsubmit="return confirm('Hapus tanggal freeze {{ $freeze->freeze_date->format('Y-m-d') }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button
-                                            type="submit"
-                                            class="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                                        >
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    @if ($freeze->isResolved())
+                                        <div class="inline-flex flex-col items-end">
+                                            <span class="text-xs font-semibold text-eco-700">Terselesaikan</span>
+                                            @if ($freeze->resolved_at)
+                                                <span class="text-xs" style="font-size:0.7rem;color:#64748b;">
+                                                    {{ $freeze->resolved_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i') }} WIB
+                                                    @if ($freeze->resolver)
+                                                        &middot; {{ $freeze->resolver->name }}
+                                                    @endif
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <form method="POST"
+                                              action="{{ route('admin.streak-freezes.resolve', $freeze) }}"
+                                              class="inline"
+                                              onsubmit="return confirm('Tandai gangguan tanggal {{ $freeze->freeze_date->format('Y-m-d') }} sebagai terselesaikan? Data riwayat akan tetap tersimpan.')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button
+                                                type="submit"
+                                                class="inline-flex items-center justify-center rounded-lg border border-eco-200 bg-eco-50 px-3 py-1.5 text-xs font-semibold text-eco-800 transition hover:bg-eco-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eco-500"
+                                            >
+                                                Tandai Selesai
+                                            </button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
