@@ -46,6 +46,7 @@ class Fakhrezi_PBI35_ArtikelPelengkapTest extends FiturTestCase
             $urutan = $browser->script("return [...document.querySelectorAll('[dusk=\"article-card\"]')].map(el => el.dataset.slug);")[0];
             $this->assertSame(['hemat-listrik-di-kos', 'mulai-hidup-ramah-lingkungan'], $urutan);
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc02-artikel-terbaru-di-atas');
         });
     }
 
@@ -59,6 +60,7 @@ class Fakhrezi_PBI35_ArtikelPelengkapTest extends FiturTestCase
                 ->waitForText('404')
                 ->assertDontSee('Isi lengkap');
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc06-slug-tidak-dikenal-404');
         });
     }
 
@@ -81,6 +83,7 @@ class Fakhrezi_PBI35_ArtikelPelengkapTest extends FiturTestCase
                 ->assertSee($awal)
                 ->assertDontSee($akhir);
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc07-tanpa-ringkasan');
         });
     }
 
@@ -97,6 +100,7 @@ class Fakhrezi_PBI35_ArtikelPelengkapTest extends FiturTestCase
                 ->assertSee(self::JUDUL_1)
                 ->assertDontSee('Draf Daur Ulang');
             $this->jeda($browser);
+            $browser->screenshot('pbi35-tc08-draf-tidak-tampil');
 
             $browser->visit('/artikel/draf-daur-ulang')->waitForText('404')
                 ->assertDontSee('Isi lengkap Draf Daur Ulang.');

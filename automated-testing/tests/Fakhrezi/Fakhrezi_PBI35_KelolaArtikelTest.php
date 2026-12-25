@@ -55,8 +55,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
             $urutan = $browser->script("return [...document.querySelectorAll('[dusk=\"admin-article-row\"]')].map(el => el.dataset.slug);")[0];
             $this->assertSame(['draf-daur-ulang', self::SLUG_1], $urutan);
             $this->jeda($browser, 1500);
-
-            $browser->screenshot('pbi35-admin-kelola-artikel');
+            $browser->screenshot('pbi35-tc09-kelola-artikel');
         });
     }
 
@@ -82,6 +81,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
                 ->assertSeeIn('@flash-success', 'Artikel berhasil diterbitkan.')
                 ->assertSee('Hemat Air di Kos');
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc10-tambah-artikel-terbit');
 
             // Langsung tampil untuk tamu (setelah keluar).
             $this->keluar($browser);
@@ -113,6 +113,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
                 ->assertSee('Draf Rahasia')
                 ->assertSeeIn('[dusk="admin-article-row"][data-slug="draf-rahasia"]', 'Draf');
             $this->jeda($browser, 1000);
+            $browser->screenshot('pbi35-tc11-simpan-draf');
 
             $this->keluar($browser);
             $browser->waitForLocation('/login');
@@ -145,6 +146,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
                 ->assertSeeIn('@flash-success', 'Artikel berhasil diperbarui.')
                 ->assertSee('Judul Setelah Diubah');
             $this->jeda($browser, 1000);
+            $browser->screenshot('pbi35-tc12-ubah-artikel');
 
             $browser->visit('/artikel/'.self::SLUG_1)
                 ->assertSeeIn('@article-title', 'Judul Setelah Diubah')
@@ -184,6 +186,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
                 ->assertDontSee(self::JUDUL_1)
                 ->assertPresent('@admin-article-empty');
             $this->jeda($browser, 1000);
+            $browser->screenshot('pbi35-tc13-hapus-artikel');
 
             $browser->visit('/artikel')->waitFor('@article-empty')->assertDontSee(self::JUDUL_1);
             $this->jeda($browser);
@@ -207,8 +210,9 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
                 ->assertSeeIn('@error-title', 'Judul artikel wajib diisi.')
                 ->assertSeeIn('@error-content', 'Isi artikel wajib diisi.');
             $this->jeda($browser, 1500);
-
-            $browser->screenshot('pbi35-admin-form-artikel-error');
+            // Perkecil tampilan supaya kedua pesan kesalahan terlihat dalam satu tangkapan layar.
+            $browser->script("document.body.style.zoom = '0.7';");
+            $browser->screenshot('pbi35-tc14-validasi-form');
 
             // Dua artikel berjudul sama tersimpan dengan slug berbeda (akhiran -2).
             foreach ([1, 2] as $ke) {
@@ -238,6 +242,7 @@ class Fakhrezi_PBI35_KelolaArtikelTest extends FiturTestCase
             $browser->waitForText('403')
                 ->assertDontSee('Kelola artikel.');
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc15-mahasiswa-403');
 
             // Permintaan langsung tambah, ubah, dan hapus ditolak (403) dan data tidak berubah.
             $id = Article::first()->id;
