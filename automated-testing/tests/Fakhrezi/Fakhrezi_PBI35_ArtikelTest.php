@@ -56,6 +56,7 @@ class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
                 ->assertSee(self::JUDUL_2)
                 ->assertSee('Kebiasaan kecil, tagihan lebih ringan.');
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc01-daftar-artikel');
         });
     }
 
@@ -76,6 +77,7 @@ class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
                 ->assertSeeIn('@article-content', 'Mulailah dari menghemat listrik.')
                 ->assertSeeIn('@article-content', 'Bawa botol minum sendiri dan pilah sampahmu.');
             $this->jeda($browser, 1500);
+            $browser->screenshot('pbi35-tc03-baca-artikel');
 
             // Tautan kembali ke daftar tersedia dan berfungsi.
             $browser->click('@article-back')->waitForLocation('/artikel')->assertSee(self::JUDUL_2);
@@ -113,9 +115,7 @@ class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
                 ->assertDontSee('Artikel Satu')
                 ->assertSeeIn('@article-guest-cta', 'Masuk untuk lihat lebih banyak');
             $this->jeda($browser, 1500);
-
-            // Bukti tampilan untuk laporan.
-            $browser->screenshot('pbi35-tamu-artikel-contoh');
+            $browser->screenshot('pbi35-tc04-tamu-artikel-contoh');
 
             // Artikel contoh bisa dibaca tamu.
             $browser->click('@article-link-'.self::SLUG_1)
@@ -145,9 +145,7 @@ class Fakhrezi_PBI35_ArtikelTest extends FiturTestCase
                 ->waitFor('@article-empty')
                 ->assertSeeIn('@article-empty', 'Belum ada artikel');
             $this->jeda($browser, 1500);
-
-            // Bukti tampilan untuk laporan.
-            $browser->screenshot('pbi35-artikel-kosong');
+            $browser->screenshot('pbi35-tc05-belum-ada-artikel');
         });
     }
 }
